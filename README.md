@@ -1,8 +1,11 @@
-# Dry Fire Program: Competence
+# Dry Fire Programs
 
-A four-week, 28-day dry fire program with two drills a day, a par time tracker, day checkoff, and a built-in par timer.
+Two dry fire programs in one app, with a built-in par timer, activity log, reports and backups:
 
-Video demos for each day: [@KingWash1789 on X](https://x.com/KingWash1789)
+- **Competence**: a four-week, 28-day program with two drills a day, par tracking and day checkoff.
+- **Refinement and Repetition**: 38 baseline par drills from Steve Anderson's book, with Standard and Accelerated plans, rep ladders and baseline history.
+
+Video demos for each Competence day: [@KingWash1789 on X](https://x.com/KingWash1789)
 
 ## Use it
 Open the GitHub Pages link for this repo in any browser. To install it as an app:

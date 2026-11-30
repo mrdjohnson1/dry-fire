@@ -51,6 +51,8 @@ input[type=number]{width:5.5em;min-height:44px;padding:6px 8px;border-radius:8px
 .stat{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
 .stat b{font:700 22px "Barlow Condensed",sans-serif;color:#ffcfb0}
 .stat span{color:#bdb6a8}
+.tlink{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;text-align:right}
+.tman{background:var(--steel2);color:#efe8da;border-color:#45484d;min-height:36px;font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
 .row>div{display:grid;gap:4px}
 .go{background:var(--red);border-color:var(--red);color:#fff;font-size:20px;min-width:9em;min-height:56px}
@@ -107,6 +109,46 @@ textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;border-
 .seg button{border:0;border-radius:0;min-width:3.4em}
 .seg button.on{background:var(--ink);color:var(--bg)}
 footer{font-size:14px;color:var(--soft)}
+.cardtimer{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;background:var(--steel);color:#f1ede4;border-radius:12px;padding:14px 16px}
+.cardtimer .mirRead{font:700 44px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.cardtimer .mirRead.idle{color:#bdb6a8}
+.cardtimer .mirRead.hot{color:#ff5a4f}
+.cardtimer .lbl{color:#bdb6a8}
+.cardtimer button:not(.go){background:var(--steel2);color:#efe8da;border-color:#45484d}
+.cardtimer .go:disabled{opacity:.45}
+.pips.reps i{width:14px;height:14px}
+.drill button:disabled{opacity:.4;cursor:not-allowed}
+.rateq{margin:0;font-weight:600;color:var(--red)}
+.ck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px 32px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;align-items:start}
+.ckl,.ckr{display:grid;gap:12px;align-content:start}
+.ckread{font:700 clamp(64px,9vw,104px)/.95 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ck.ring{border-color:var(--red);box-shadow:inset 0 0 0 3px var(--red)}
+.ck.ring .ckread{color:var(--red)}
+.ck input:disabled{opacity:.55}
+@media(max-width:760px){.ck{grid-template-columns:minmax(0,1fr)}}
+.ptabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.grid .stat span{color:var(--soft)}
+.ptabs button{width:100%;display:grid;gap:2px;text-align:left;padding:12px 16px;border-radius:10px;border:2px solid transparent;background:color-mix(in srgb,var(--tan) 60%,#fff);color:var(--tanInk)}
+.ptabs button b{font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.ptabs button span{font-size:14px;font-weight:500}
+.ptabs button.on{background:var(--steel);color:#fff;border-color:var(--steel)}
+.ptabs button.on span{color:#d9d2c3}
+.chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cell.out{opacity:.4}
+.go.gosm{font-size:18px;min-height:48px;min-width:8em}
+.rrgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:start}
+.lbl{font-size:14px;color:var(--soft)}
+table.lad{width:100%;border-collapse:collapse;font-size:15px}
+.lad th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.lad td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.lad td.pn{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lad tr.full td{color:var(--soft)}
+.lad tr.full td:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}
+.lad .btns{flex-wrap:nowrap}
+button.sm{min-height:40px;padding:6px 12px}
+@media(max-width:900px){.rrgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lad thead{display:none}.lad tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.lad td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.lad td::before{content:attr(data-l);color:var(--soft);font-size:13px}.lad .btns{flex-wrap:wrap}}
+@media(max-width:420px){.chips{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ptabs button b{font-size:19px}}
 .dtop{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:space-between;align-items:start}
 .drill.isdone{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
 .notebox{display:grid;gap:6px}
@@ -137,14 +179,16 @@ footer{font-size:14px;color:var(--soft)}
 </head>
 <body>
 <header class="band top"><div class="wrap">
-  <div><h1>Dry Fire Program: Competence</h1><p>Four weeks, 28 days, two drills a day.</p></div>
-  <a class="xlink" href="https://x.com/KingWash1789" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.9-6.4L6.3 22H3.2l7.3-8.3L1 2h6.3l4.4 5.9zm-1.1 18h1.7L6.3 3.9H4.5z"/></svg>Video demos: @KingWash1789</a>
-</div></header>
+  <div><h1 id="appTitle">Dry Fire Program: Competence</h1><p id="appSub">Four weeks, 28 days, two drills a day.</p></div>
+  <a class="xlink" id="xlink" href="https://x.com/KingWash1789" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.9-6.4L6.3 22H3.2l7.3-8.3L1 2h6.3l4.4 5.9zm-1.1 18h1.7L6.3 3.9H4.5z"/></svg>Video demos: @KingWash1789</a>
+</div>
+<nav class="wrap ptabs" aria-label="Choose a program"><button data-prog="1" id="tab1"><b>Competence</b><span>28-day program, 2 drills a day</span></button><button data-prog="2" id="tab2"><b>Refinement and Repetition</b><span>38 baseline par drills</span></button></nav>
+</header>
 
 <main>
 <section class="band"><div class="wrap hero">
   <div class="timer" aria-label="Par timer">
-    <div class="stat"><b id="tState">Ready</b><span id="tFor">Manual par</span></div>
+    <div class="stat"><b id="tState">Ready</b><span class="tlink"><span id="tFor">Manual par</span><button id="tManual" class="sm tman" hidden>Use manually</button></span></div>
     <div class="read" id="tRead" aria-live="off">0.00</div>
     <div class="row">
       <div><label for="tPar">Par (s)</label><input id="tPar" type="number" step="0.05" min="0" value="2.00"></div>
@@ -160,11 +204,41 @@ footer{font-size:14px;color:var(--soft)}
     </div>
     <label>Start: "Are you ready?", "Standby", random delay, start beep. At par: double beep, then "Make ready for your next string!" Space bar starts and stops. Stopping after the beep ends the string early.</label>
   </div>
-  <div class="grid">
+  <div class="grid" id="rrPanel" hidden>
+    <div class="stat"><h2 id="rrState">No session running</h2><span id="rrCount"></span></div>
+    <div class="meter"><i id="rrBar"></i></div>
+    <div class="btns"><span class="seg"><button data-plan="standard">Standard</button><button data-plan="accel">Accelerated</button></span>
+      <span class="seg" id="rrRotRow"><button data-rot="A">15-27</button><button data-rot="B">28-38</button></span></div>
+    <p class="fresh" id="rrPlanNote" style="color:var(--ink)"></p>
+    <div class="btns"><button class="go gosm" id="rrGo">Start session</button><span class="fresh" id="rrSince"></span></div>
+    <span id="rrMsg" class="fresh" role="status"></span>
+    <div id="rrChips"></div>
+  </div>
+  <div class="grid" id="p1Panel">
     <div class="stat"><h2>Progress</h2><span id="pCount"></span></div>
     <div class="meter"><i id="pBar"></i></div>
     <div id="weeks"></div>
     <p class="fresh" id="fresh" hidden>Reinstalled or cleared your browser? <button id="freshRestore">Restore from backup</button></p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="ck" id="ckBox" aria-label="Session timer">
+    <div class="ckl"><h2>Session timer</h2><span id="ckSub" class="lede" style="margin:0"></span>
+      <div class="ckread" id="ckRead" aria-live="off">10:00</div>
+      <div class="meter" id="ckBarW"><i id="ckBar"></i></div>
+      <div class="btns"><button class="go gosm" id="ckGo">Start</button><button id="ckReset">Reset</button><button class="go gosm" id="ckDismiss" hidden>Stop alarm</button><span id="ckMsg" class="fresh" role="status"></span></div>
+    </div>
+    <div class="ckr">
+      <div class="btns"><span class="seg"><button data-ckm="down">Count down</button><button data-ckm="up">Count up</button></span>
+        <span class="seg"><button data-ckl="Warm-up">Warm-up</button><button data-ckl="Dry fire session">Dry fire</button><button data-ckl="Other">Other</button></span></div>
+      <div class="row"><span id="ckSetLbl" class="lbl" style="flex-basis:100%">Count down from</span>
+        <div><label for="ckM" class="lbl">Minutes</label><input id="ckM" type="number" min="0" max="600" step="1"></div>
+        <div><label for="ckS" class="lbl">Seconds</label><input id="ckS" type="number" min="0" max="59" step="5"></div></div>
+      <div class="btns"><span class="lbl">Presets:</span><button class="sm" data-ckp="5">5 min</button><button class="sm" data-ckp="10">10 min</button><button class="sm" data-ckp="15">15 min</button><button class="sm" data-ckp="20">20 min</button><button class="sm" data-ckp="30">30 min</button><button class="sm" data-ckp="45">45 min</button><button class="sm" data-ckp="60">60 min</button></div>
+      <label class="chk" id="ckAlRow" style="color:var(--ink)!important"><input type="checkbox" id="ckAl">Sound an alarm when the count up reaches this time</label>
+      <p class="lede" style="margin:0">The alarm beeps until you stop it (up to 45 seconds) and vibrates on phones that allow it. Each timed block is saved to the activity log.</p>
+    </div>
   </div>
 </div></section>
 
@@ -179,8 +253,24 @@ footer{font-size:14px;color:var(--soft)}
       <button id="dReport">Day report</button>
     </div>
   </div>
-  <div class="btns" id="stepRow" style="margin-bottom:16px"><span>Par drop after 3 successful reps:</span><span class="seg"><button data-step="0.1">0.10</button><button data-step="0.2">0.20</button></span></div>
+  <div class="btns" id="stepRow" style="margin-bottom:16px"><span>Par drop after a successful 10-rep block:</span><span class="seg"><button data-step="0.1">0.10</button><button data-step="0.2">0.20</button></span></div>
   <div class="drills" id="drills"></div>
+</div></section>
+
+<section class="band" id="rrSec" style="padding-top:0" hidden><div class="wrap">
+  <div class="dayhead">
+    <div><h2 id="rrTitle"></h2><div class="meta" id="rrMeta"></div></div>
+    <div class="btns">
+      <button id="rrPrev" aria-label="Previous drill">Prev</button>
+      <button id="rrNext" aria-label="Next drill">Next</button>
+      <button class="mark" id="rrMark">Mark drill done</button>
+      <button id="rrReport">Session report</button>
+    </div>
+  </div>
+  <div id="rrBody"></div>
+</div></section>
+
+<section class="band" id="repSec" style="padding-top:0"><div class="wrap">
   <div class="rep" id="rep" hidden>
     <div class="dayhead" style="margin:0"><h3 id="repHead">Day report</h3><div class="btns"><span class="seg"><button data-fmt="text">Text message</button><button data-fmt="email">Email (plain text)</button></span><button id="repClose">Close</button></div></div>
     <label for="repTxt">Review or add to the report before sending. It fills in from your log, pars, reps, sets and notes.</label>
@@ -193,7 +283,7 @@ footer{font-size:14px;color:var(--soft)}
   <details id="logD"><summary><h2>Activity log</h2><span id="logCount"></span></summary>
     <p class="lede">Every time you open the app, run a timer string, log a rep, change a par, save a note or complete a drill, it is recorded here with the date and time.</p>
     <div class="btns"><span class="seg"><button data-scope="day" id="logScopeDay">This day</button><button data-scope="all">All days</button></span>
-      <button id="logCsv">Download log (.csv)</button><button id="logTxt">Download log (.txt)</button><button id="logCopy">Copy log</button><button id="logClear">Clear log</button><span id="logMsg" role="status"></span></div>
+      <button id="logXlsx">Save for Google Sheets (.xlsx)</button><button id="logCsv">Download log (.csv)</button><button id="logTxt">Download log (.txt)</button><button id="logCopy">Copy log</button><button id="logClear">Clear log</button><span id="logMsg" role="status"></span></div>
     <div id="logClearBox" class="btns" hidden><span>Delete every log entry? Pars, reps, notes and completions stay.</span><button id="logClearYes">Yes, clear log</button><button id="logClearNo">Keep</button></div>
     <ol class="log" id="logList"></ol><p class="lede" id="logMore"></p>
   </details>
@@ -201,15 +291,23 @@ footer{font-size:14px;color:var(--soft)}
 
 <section class="band notes"><div class="wrap">
   <h2>How to run the program</h2>
-  <div class="cols">
+  <div class="cols" id="p2Notes" hidden>
+    <div><h3>Baseline par time</h3><p>Every drill runs off your baseline: the time at which you can do the drill correctly and smoothly while seeing an A on every shot. It is not your best time. Run a new drill without the timer first to learn the movement, then record your baseline. Re-test it once or twice a week and record the new value; the app keeps the history.</p></div>
+    <div><h3>The rep ladder</h3><p>Each drill starts above your baseline and works down through it, for example 5 at +0.2, 5 at +0.1, 10 at baseline, 5 at 0.1 under. Tap Time on a step and the timer loads the par for that step. Log each rep as Clean (you saw what you needed to see) or Miss. No step goes over 10 reps.</p></div>
+    <div><h3>Standard plan</h3><p>Drills 1-14 every session. Then alternate: one session adds drills 15-27, the next adds drills 28-38. The app switches the rotation each time you finish a session, and you can override it with the 15-27 and 28-38 buttons.</p></div>
+    <div><h3>Accelerated plan</h3><p>All 38 drills every session, same rep ladders. Best for the fastest progress if you have the time.</p></div>
+    <div><h3>Source</h3><p>Drills from Refinement and Repetition: Dry Fire Drills for Dramatic Improvement by Steve Anderson. Setups and procedures are summarized here; see the book for the diagrams, coaching notes and log sheets.</p></div>
+  </div>
+  <div class="cols" id="p1Notes">
     <div><h3>Speed Mode</h3><p>For each drill, start with a comfortable par. This means something you can easily complete without difficulty. Upon 3 consecutive Successful Reps, lower the par time by .1 or .2. Successful Reps are defined as all of the following: Beat Par, Good Grip, Good Reload (if applicable), and Called Shots. Note that I specifically do not care about the accuracy on target of your reps, only that you saw what you did. You will fail. Not only is that intended, it is critical.</p></div>
     <div><h3>Match Mode</h3><p>There are no par times for Match Mode. Each drill is to be executed by putting the sights on the target and calling acceptable shots. Repeatability with minimal error is the goal. Make up misses and uncalled shots</p></div>
     <div><h3>Warm Up</h3><p>Set a timer for 5-10 minutes. Engage targets at will. Stretch your fingers. Shake your hands out. Get them warm and ready to work. This is also a good opportunity to play with drills that you find particularly difficult to execute subconsiously.</p></div>
     <div><h3>Daily Drills</h3><p>Set a timer for at least 5 minutes and follow the instructions outlined above. Your goal is to get to the limit of your ability to see and manipulate the gun. This is the stimulus required to elicit the adaptation of increased speed.</p></div>
   </div>
   <h3 style="margin-top:36px" id="backup">Backup and restore</h3>
-  <p style="margin-top:6px">Save a backup to your phone's Files app, Google Drive, iCloud or any folder. If you reinstall the app, clear your browser or switch devices, restore it to bring back every par, rep, set, note, completed drill and day, and the full log.</p>
+  <p style="margin-top:6px">Save a backup to your phone's Files app, Google Drive, iCloud or any folder. The Google Sheets file opens with tabs for the activity log, Competence drills and days, and R&R sessions and baselines. If you reinstall the app, clear your browser or switch devices, restore it to bring back both programs: every par, baseline, rep, set, note, session, completed drill and day, and the full log.</p>
   <div class="tools" style="margin-top:14px">
+    <button id="bDlXlsx" class="pick">Save for Google Sheets (.xlsx)</button>
     <button id="bDlCsv">Save backup (.csv)</button>
     <button id="bDlJson">Save backup (.json)</button>
     <button id="bRestore">Restore from backup</button>
@@ -218,8 +316,8 @@ footer{font-size:14px;color:var(--soft)}
     <span id="bMsg" role="status"></span>
   </div>
   <div id="restoreBox" class="restore" hidden>
-    <div class="tools" style="margin-top:0"><button id="rPick" class="pick">Choose backup file</button><span>.csv or .json saved from this app</span></div>
-    <input type="file" id="rFile" accept=".csv,.json,text/csv,text/comma-separated-values,application/json,text/plain" hidden>
+    <div class="tools" style="margin-top:0"><button id="rPick" class="pick">Choose backup file</button><span>.xlsx, .csv or .json saved from this app</span></div>
+    <input type="file" id="rFile" accept=".xlsx,.csv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/comma-separated-values,application/json,text/plain" hidden>
     <label for="restoreTxt" style="display:block;margin-top:12px">Or paste backup text</label>
     <textarea id="restoreTxt"></textarea>
     <p id="rSum" role="status"></p>
@@ -243,7 +341,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const isMatch=d=>W[d.wi].mode==='Match Mode';
 const dayOf=n=>DAYS.find(x=>x.day===n)||DAYS[0];
-const dr=(day,i)=>{const k=day+'-'+i,t=S.dr[k]||(S.dr[k]={});return Object.assign(t,{par:t.par??null,streak:t.streak||0,ok:t.ok||0,bad:t.bad||0,hist:t.hist||[],undo:t.undo||[],sets:t.sets||0,done:!!t.done,note:t.note||''})};
+const dr=(day,i)=>{const k=day+'-'+i,t=S.dr[k]||(S.dr[k]={});return Object.assign(t,{par:t.par??null,streak:t.streak||0,ok:t.ok||0,bad:t.bad||0,hist:t.hist||[],undo:t.undo||[],sets:t.sets||0,done:!!t.done,note:t.note||'',left:t.left??10,await:!!t.await})};
 const f2=n=>(Math.round(n*100)/100).toFixed(2);
 const drName=(day,i)=>i>=0?dayOf(day).drills[i].name:'';
 
@@ -256,21 +354,31 @@ function describe(e){
   const p=e.par!=null?' (par '+f2(e.par)+' s)':'';
   switch(e.ty){
     case'open':return'Opened the app';
-    case'set':return'Timer string: '+f2(e.tm)+' s'+(e.atPar?', ran to par':e.par!=null?', stopped before par':', stopped')+p;
-    case'ok':return(e.match?'Clean rep':'Successful rep')+p;
-    case'bad':return(e.match?'Make-up or uncalled rep':'Failed rep')+p;
+    case'set':return'Timer string: '+f2(e.tm)+' s'+(e.atPar?', ran to par':e.par!=null?', stopped before par':', stopped')+p+(e.cnt?', rep counted ('+e.left+' left)':'');
+    case'ok':return(e.blk?'10-rep block rated '+(e.match?'clean':'successful'):(e.match?'Clean rep':'Successful rep'))+p;
+    case'bad':return(e.blk?'10-rep block rated '+(e.match?'make-up needed':'failed')+', par kept':(e.match?'Make-up or uncalled rep':'Failed rep'))+p;
+    case'blkreset':return'Rep count reset to 10';
     case'parset':return'Par set to '+f2(e.par)+' s';
-    case'pardrop':return'Par dropped from '+f2(e.from)+' to '+f2(e.par)+' s after 3 in a row';
+    case'pardrop':return'Par dropped from '+f2(e.from)+' to '+f2(e.par)+' s'+(e.blk?' after a successful block':' after 3 in a row');
     case'undo':return'Undid last entry';
     case'dDone':return'Drill marked complete';
     case'dOpen':return'Drill marked not complete';
     case'dayDone':return'Day marked complete'+(e.auto?' (both drills done)':'');
     case'dayOpen':return'Day marked not complete';
+    case'rrok':case'rrmiss':{const d=RRD(e.n),st=d.L[e.k];return(e.ty==='rrok'?'Clean rep':'Missed rep')+(st?', '+stepLabel(d,st):'')+p}
+    case'base':return'Baseline recorded: '+f2(e.par)+' s';
+    case'sessStart':return'Session started ('+(e.plan==='accel'?'Accelerated, all 38 drills':'Standard, drills 1-14 + '+(e.rot==='A'?'15-27':'28-38'))+')';
+    case'sessEnd':return'Session finished, '+e.done+' of '+e.of+' drills done';
+    case'sessRot':return'Rotation changed to '+(e.rot==='A'?'drills 15-27':'drills 28-38');
+    case'rrDone':return'Drill marked done'+(e.auto?' (ladder complete)':'');
+    case'rrOpen':return'Drill marked not done';
+    case'rrundo':return'Undid last rep';
+    case'clock':return e.lbl+' timer: '+mmss(e.tm)+' ('+(e.mode==='down'?'count down'+(e.dur?' from '+mmss(e.dur):''):'count up'+(e.dur?', alarm at '+mmss(e.dur):''))+', '+e.st+')';
     case'note':return'Note saved: '+(e.tx?(e.tx.length>140?e.tx.slice(0,140)+'...':e.tx):'(cleared)');
     default:return e.ty}
 }
-const EV={open:'App opened',set:'Timer string (set)',ok:'Rep logged',bad:'Rep logged',parset:'Par set',pardrop:'Par dropped',undo:'Undo',dDone:'Drill complete',dOpen:'Drill reopened',dayDone:'Day complete',dayOpen:'Day reopened',note:'Note'};
-const where=e=>(e.day?'Day '+e.day:'')+(e.i>=0?', '+drName(e.day,e.i):'');
+const EV={open:'App opened',set:'Timer string (set)',ok:'Rep logged',bad:'Rep logged',parset:'Par set',pardrop:'Par dropped',undo:'Undo',dDone:'Drill complete',dOpen:'Drill reopened',dayDone:'Day complete',dayOpen:'Day reopened',note:'Note',rrok:'R&R rep',rrmiss:'R&R rep',base:'Baseline recorded',sessStart:'Session started',sessEnd:'Session finished',sessRot:'Rotation changed',rrDone:'R&R drill done',rrOpen:'R&R drill reopened',rrundo:'R&R undo',clock:'Session timer',blkreset:'Reps reset'};
+const where=e=>e.ty==='clock'?'Session timer':e.prog===2?'R&R'+(e.n?' drill '+e.n+', '+RRD(e.n).name:' session'):(e.day?'Day '+e.day:'')+(e.i>=0?', '+drName(e.day,e.i):'');
 try{if(!sessionStorage.getItem(KEY+'-open')){sessionStorage.setItem(KEY+'-open','1');addLog({ty:'open'});save()}}catch(e){addLog({ty:'open'});save()}
 
 function renderGrid(){
@@ -290,19 +398,33 @@ function renderDay(){
   document.querySelectorAll('[data-step]').forEach(b=>b.classList.toggle('on',+b.dataset.step===S.step));
   $('drills').innerHTML=d.drills.map((x,i)=>{
     const t=dr(d.day,i);
-    const track=m?`<div class="par"><div class="v">${t.ok}<small> clean</small></div><div class="v">${t.bad}<small> make-up</small></div><div class="v">${t.sets}<small> sets</small></div></div>
-      <div class="btns"><button class="yes" data-act="ok" data-i="${i}">Clean rep</button><button data-act="bad" data-i="${i}">Make-up or uncalled</button><button data-act="undo" data-i="${i}" ${t.undo.length?'':'disabled'}>Undo</button><button data-act="time" data-i="${i}">Time this drill</button></div>`
+    const lk=T.for===d.day+'-'+i,pips=`<div class="pips reps" aria-label="${t.left} of 10 reps left">${Array.from({length:10},(_,k)=>`<i class="${k<10-t.left?'on':''}"></i>`).join('')}<span>${t.await?'Block done, rate it':t.left+' of 10 reps left'}</span></div>`;
+    const rate=t.await?`<p class="rateq">${m?'10 reps done. Were they clean?':'10 reps done. Successful drops the par by '+f2(S.step)+' s; Failed keeps '+f2(t.par)+' s for another 10.'}</p>`:'';
+    const ctl=`<div class="cardtimer${lk?' live':''}"><div><div class="mirRead${lk?'':' idle'}">${lk?esc($('tRead').textContent):(m?'0.00':t.par==null?'--':f2(t.par))}</div><div class="mirState lbl">${lk?esc($('tState').textContent):m?'No par: Stop after each rep to count it':t.par==null?'Set a par to start':'Par '+f2(t.par)+' s, auto repeat'}</div></div>
+      <div class="btns"><button class="go gosm mirGo" data-act="run" data-i="${i}" ${(!m&&t.par==null)||t.await?'disabled':''}>${lk&&T.phase!=='idle'?'Stop':'Start 10 reps'}</button><button data-act="time" data-i="${i}">Open full timer</button><button data-act="clock" data-i="${i}" class="mirCkBtn">${C.run?'Session timer '+esc($('ckRead').textContent):'Start session timer'}</button></div></div>`;
+    const track=m?`${ctl}${pips}${rate}<div class="par"><div class="v">${t.ok}<small> clean blocks</small></div><div class="v">${t.bad}<small> make-up</small></div><div class="v">${t.sets}<small> strings</small></div></div>
+      <div class="btns"><button class="yes" data-act="ok" data-i="${i}" ${t.await?'':'disabled'}>Clean block</button><button data-act="bad" data-i="${i}" ${t.await?'':'disabled'}>Make-up needed</button><button data-act="undo" data-i="${i}" ${t.undo.length?'':'disabled'}>Undo</button><button data-act="rreset" data-i="${i}" ${t.left===10&&!t.await?'disabled':''}>Reset reps</button></div>`
     :`<div class="par"><div><label for="par${i}" style="font-size:14px;color:var(--soft)">Current par</label><div class="v">${t.par==null?'<small>not set</small>':f2(t.par)+'<small> s</small>'}</div></div>
-      <div><input id="par${i}" type="number" step="0.05" min="0.1" placeholder="2.50" value="${t.par==null?'':f2(t.par)}" aria-label="Set par in seconds"> <button data-act="set" data-i="${i}">Set</button></div>
-      <div class="pips" aria-label="${t.streak} of 3 in a row">${[0,1,2].map(k=>`<i class="${k<t.streak?'on':''}"></i>`).join('')}<span>${t.streak}/3 in a row</span></div></div>
-      <div class="btns"><button class="yes" data-act="ok" data-i="${i}" ${t.par==null?'disabled':''}>Successful rep</button><button data-act="bad" data-i="${i}" ${t.par==null?'disabled':''}>Failed rep</button><button data-act="undo" data-i="${i}" ${t.undo.length?'':'disabled'}>Undo</button><button data-act="time" data-i="${i}">Time this drill</button></div>
-      <div class="hist">${t.ok} successful, ${t.bad} failed, ${t.sets} ${t.sets===1?'set':'sets'} timed${t.hist.length?'. Par history: '+t.hist.map(f2).join(' > '):''}</div>`;
+      <div><input id="par${i}" type="number" step="0.05" min="0.1" placeholder="2.50" value="${t.par==null?'':f2(t.par)}" aria-label="Set par in seconds"> <button data-act="set" data-i="${i}">Set</button></div></div>
+      ${ctl}${pips}${rate}
+      <div class="btns"><button class="yes" data-act="ok" data-i="${i}" ${t.await?'':'disabled'}>Successful rep</button><button data-act="bad" data-i="${i}" ${t.await?'':'disabled'}>Failed rep</button><button data-act="undo" data-i="${i}" ${t.undo.length?'':'disabled'}>Undo</button><button data-act="rreset" data-i="${i}" ${t.left===10&&!t.await?'disabled':''}>Reset reps</button></div>
+      <div class="hist">${t.ok} successful ${t.ok===1?'block':'blocks'}, ${t.bad} failed, ${t.sets} ${t.sets===1?'string':'strings'} timed${t.hist.length?'. Par history: '+t.hist.map(f2).join(' > '):''}</div>`;
     return `<article class="drill${t.done?' isdone':''}"><div class="dtop"><div><div class="n">Drill ${i+1}</div><h3>${esc(x.name)}</h3></div><button class="mark${t.done?' on':''}" data-act="done" data-i="${i}" aria-pressed="${t.done}">${t.done?'Drill complete':'Mark drill complete'}</button></div>
       <dl><dt>Setup</dt><dd>${esc(x.setup||'')}</dd><dt>Start</dt><dd>${esc(x.start||'')}</dd><dt>Procedure</dt><dd>${esc(x.procedure||'')}</dd></dl>
       <div class="track">${track}<div class="flash" id="fl${i}" role="status"></div></div>
       <div class="notebox"><label for="note${i}">Notes</label><textarea id="note${i}" data-note="${i}" rows="3" placeholder="What you saw, what broke down, what to fix next">${esc(t.note)}</textarea><small id="ns${i}"></small></div></article>`}).join('');
 }
-function render(){$('fresh').hidden=!(!S.log.some(e=>e.ty!=='open')&&!Object.values(S.dr).some(hasData));renderGrid();renderDay();renderLog();if(!$('rep').hidden)buildReport()}
+function render(){
+  const p2=S.prog===2;$('fresh').hidden=!(!S.log.some(e=>e.ty!=='open')&&!Object.values(S.dr).some(hasData)&&!S.rr.sessions.length);
+  document.querySelectorAll('[data-prog]').forEach(b=>{b.classList.toggle('on',+b.dataset.prog===S.prog);b.setAttribute('aria-pressed',+b.dataset.prog===S.prog)});
+  $('p1Panel').hidden=p2;$('daySec').hidden=p2;$('p1Notes').hidden=p2;$('rrPanel').hidden=!p2;$('rrSec').hidden=!p2;$('p2Notes').hidden=!p2;$('xlink').hidden=p2;
+  if(p2&&!$('rrPanel').contains($('fresh')))$('rrPanel').appendChild($('fresh'));if(!p2&&!$('p1Panel').contains($('fresh')))$('p1Panel').appendChild($('fresh'));
+  $('appTitle').textContent=p2?'Refinement and Repetition':'Dry Fire Program: Competence';
+  $('appSub').textContent=p2?'38 dry fire drills built on baseline par times. Standard or Accelerated plan.':'Four weeks, 28 days, two drills a day.';
+  $('dReport').textContent='Day report';
+  if(p2)renderRR();else{renderGrid();renderDay()}
+  renderLog();if(!$('rep').hidden)buildReport()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-prog]');if(!b)return;S.prog=+b.dataset.prog;save();$('rep').hidden=true;render();try{history.replaceState(null,'',S.prog===2?'#rr-'+S.rr.view:'#day-'+S.day)}catch(e){}});
 function go(day,scroll){S.day=day;save();render();try{history.replaceState(null,'','#day-'+day)}catch(e){}if(scroll)$('daySec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function setDay(day,on,auto){if(!!S.done[day]===on)return;S.done[day]=on;addLog({ty:on?'dayDone':'dayOpen',day,auto})}
 
@@ -311,12 +433,17 @@ document.addEventListener('click',e=>{
   const s=e.target.closest('[data-step]');if(s){S.step=+s.dataset.step;save();renderDay();return}
   const a=e.target.closest('[data-act]');if(!a)return;
   const d=dayOf(S.day),i=+a.dataset.i,t=dr(d.day,i),act=a.dataset.act,m=isMatch(d);
-  const snap=()=>{t.undo.push(JSON.stringify({par:t.par,streak:t.streak,ok:t.ok,bad:t.bad,hist:t.hist}));if(t.undo.length>30)t.undo.shift()};
+  const snap=()=>{t.undo.push(JSON.stringify({par:t.par,streak:t.streak,ok:t.ok,bad:t.bad,hist:t.hist,left:t.left,await:t.await}));if(t.undo.length>30)t.undo.shift()};
   const L=o=>addLog({day:d.day,i,...o});
   let msg='';
-  if(act==='set'){const v=parseFloat($('par'+i).value);if(!(v>0)){msg='Enter a par above 0.';}else{snap();t.par=v;t.streak=0;t.hist.push(v);L({ty:'parset',par:v});msg='Par set to '+f2(v)+' s.'}}
-  else if(act==='ok'){snap();t.ok++;L({ty:'ok',par:m?null:t.par,match:m});if(!m){t.streak++;if(t.streak>=3){const np=Math.max(0.1,Math.round((t.par-S.step)*100)/100);msg='Three in a row. Par dropped from '+f2(t.par)+' to '+f2(np)+' s.';L({ty:'pardrop',from:t.par,par:np});t.par=np;t.hist.push(np);t.streak=0;if(T.for===d.day+'-'+i)$('tPar').value=f2(np)}}}
-  else if(act==='bad'){snap();t.bad++;t.streak=0;L({ty:'bad',par:m?null:t.par,match:m})}
+  if(act==='set'){const v=parseFloat($('par'+i).value);if(!(v>0)){msg='Enter a par above 0.';}else{snap();t.par=v;t.streak=0;t.hist.push(v);L({ty:'parset',par:v});loadTimer(d,i,true);msg='Par set to '+f2(v)+' s. Par timer loaded with this drill.'}}
+  else if(act==='ok'){if(!t.await)return;snap();t.ok++;L({ty:'ok',par:m?null:t.par,match:m,blk:true});t.left=10;t.await=false;
+    if(!m){const np=Math.max(0.1,Math.round((t.par-S.step)*100)/100);msg='Par dropped from '+f2(t.par)+' to '+f2(np)+' s. Next 10 reps are ready.';L({ty:'pardrop',from:t.par,par:np,blk:true});t.par=np;t.hist.push(np);if(T.for===d.day+'-'+i)$('tPar').value=f2(np)}else msg='Clean block logged. Next 10 reps are ready.'}
+  else if(act==='bad'){if(!t.await)return;snap();t.bad++;t.streak=0;L({ty:'bad',par:m?null:t.par,match:m,blk:true});t.left=10;t.await=false;msg=m?'Logged. Run another 10.':'Par stays at '+f2(t.par)+' s. Run another 10.'}
+  else if(act==='rreset'){snap();t.left=10;t.await=false;L({ty:'blkreset'});msg='Rep count reset to 10.'}
+  else if(act==='run'){if(T.for===d.day+'-'+i&&T.phase!=='idle'){stopAll();setState('Stopped');renderDay();return}
+    if(t.await||(!m&&t.par==null))return;if(T.phase!=='idle')stopAll();loadTimer(d,i,true);$('tLoop').checked=true;startRun();renderDay();return}
+  else if(act==='clock'){if(!C.run){C.label='Dry fire session';ckSave();$('ckGo').onclick()}else $('ckBox').scrollIntoView({behavior:'smooth',block:'center'});renderDay();return}
   else if(act==='undo'){const u=t.undo.pop();if(u){Object.assign(t,JSON.parse(u));L({ty:'undo'})}msg='Undone.'}
   else if(act==='done'){t.done=!t.done;L({ty:t.done?'dDone':'dOpen'});
     if(t.done&&dr(d.day,0).done&&dr(d.day,1).done){setDay(d.day,true,true);msg='Both drills done. Day '+d.day+' marked complete.'}
@@ -334,9 +461,9 @@ $('dMark').onclick=()=>{setDay(S.day,!S.done[S.day]);save();render()};
 /* log view and export */
 let logScope='day';
 function renderLog(){
-  const all=S.log,list=(logScope==='day'?all.filter(e=>e.day===S.day):all).slice().reverse();
+  const all=S.log,ls=rrLast(),list=(logScope==='day'?all.filter(e=>S.prog===2?(e.prog===2&&ls&&e.sid===ls.id):(e.day===S.day&&e.prog!==2)):all).slice().reverse();
   $('logCount').textContent=all.length+(all.length===1?' entry':' entries');
-  $('logScopeDay').textContent='Day '+S.day;
+  $('logScopeDay').textContent=S.prog===2?'This session':'Day '+S.day;
   document.querySelectorAll('[data-scope]').forEach(b=>b.classList.toggle('on',b.dataset.scope===logScope));
   const shown=list.slice(0,200);
   $('logList').innerHTML=shown.length?shown.map(e=>`<li><time>${fDate(e.ts)}<br>${fTime(e.ts)}</time><div><b>${esc(where(e)||'App')}</b><span>${esc(describe(e))}</span></div></li>`).join(''):'<li class="empty">Nothing logged here yet. Reps, timer strings, par changes, notes and completions show up as you train.</li>';
@@ -370,6 +497,7 @@ function drillStats(day,i){
   return{t,sets,ok:E.filter(e=>e.ty==='ok').length,bad:E.filter(e=>e.ty==='bad').length,drops:E.filter(e=>e.ty==='pardrop').length,first:pars[0]??t.par,best}
 }
 function buildReport(){
+  if(S.prog===2){$('repTxt').value=buildRRReport(repFmt);syncRep();document.querySelectorAll('[data-fmt]').forEach(b=>b.classList.toggle('on',b.dataset.fmt===repFmt));const s=rrLast();$('repHead').textContent=s?'Session report, '+fDate(s.ts):'Session report';return}
   const d=dayOf(S.day),w=W[d.wi],m=isMatch(d),E=S.log.filter(e=>e.day===d.day&&e.ty!=='open');
   const dates=[...new Set(E.map(e=>fDate(e.ts)))];
   const st=[0,1].map(i=>drillStats(d.day,i));
@@ -403,15 +531,198 @@ document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{repFmt=b.datas
 $('repCopy').onclick=()=>copyText($('repTxt').value,$('repMsg'));
 $('repClose').onclick=()=>{$('rep').hidden=true};
 if(navigator.share)$('repShare').hidden=false;
-$('repShare').onclick=async()=>{const t=$('repTxt').value,lines=t.split('\n'),subj=lines[0].startsWith('Subject: ')?lines[0].slice(9):'Dry Fire Day '+S.day+' report',body=lines[0].startsWith('Subject: ')?lines.slice(2).join('\n'):t;try{await navigator.share({title:subj,text:body})}catch(e){if(e&&e.name!=='AbortError')$('repMsg').textContent='Sharing is blocked here. Use Copy.'}};
+$('repShare').onclick=async()=>{const t=$('repTxt').value,lines=t.split('\n'),subj=lines[0].startsWith('Subject: ')?lines[0].slice(9):(S.prog===2?'Dry Fire R&R session report':'Dry Fire Day '+S.day+' report'),body=lines[0].startsWith('Subject: ')?lines.slice(2).join('\n'):t;try{await navigator.share({title:subj,text:body})}catch(e){if(e&&e.name!=='AbortError')$('repMsg').textContent='Sharing is blocked here. Use Copy.'}};
+
+/* ===== Program 2: Refinement and Repetition ===== */
+const RR={"groups":[{"a":1,"b":14,"name":"Core classifier skills"},{"a":15,"b":27,"name":"Match skills"},{"a":28,"b":38,"name":"Plate rack drills"}],
+"drills":[
+{"n":1,"name":"Sight Picture Confirmation","dist":"15 ft","tg":"T1","start":"In box A, hands relaxed at sides.","proc":"Draw to an acceptable sight picture on the lower A-zone of T1, finger on the trigger. No trigger press.","goal":"About 0.6 s is the author's Open time, roughly 0.1 s slower in Production.","L":[["s",10],["n",10],[0.2,10],[0.1,10],[0,10],[-0.1,10]]},
+{"n":2,"name":"10-Yard Index","dist":"30 ft","tg":"T1","start":"In box A, hands relaxed at sides.","proc":"Draw to an acceptable sight picture on the lower A-zone of T1. No trigger press.","goal":"Work toward 0.9 s or better; 0.8 s is reachable.","L":[["n",5],[0.2,5],[0.1,5],[0,10],[-0.1,5]]},
+{"n":3,"name":"10-Yard Surrender Index","dist":"30 ft","tg":"T1","start":"In box A, hands above shoulders.","proc":"Draw to an acceptable sight picture on the lower A-zone of T1. No trigger press.","goal":"0.9 s first, then the 0.8 to 0.9 s range.","L":[["n",5],[0.2,5],[0.1,5],[0,10],[-0.1,5]]},
+{"n":4,"name":"Turn and Draw","dist":"30 ft","tg":"T1","start":"In box A, facing uprange, hands above shoulders.","proc":"Turn, draw and get an acceptable sight picture on the lower A-zone of T1. No trigger press.","goal":"Start with 1.1 s, then see how far it drops.","L":[["n",10],[0.2,5],[0.1,5],[0,10],[-0.1,10]]},
+{"n":5,"name":"Strong Hand Index","dist":"30 ft","tg":"T1","start":"In box A, hands relaxed at sides.","proc":"Draw and get an acceptable sight picture on the lower A-zone of T1 with the strong hand only. No trigger press.","goal":"1.0 s; the author reaches about 0.8 s.","L":[["n",5],[0.2,5],[0.1,5],[0,10],[-0.1,5]]},
+{"n":6,"name":"Weak Hand Index","dist":"30 ft","tg":"T1","start":"In box A, hands relaxed at sides.","proc":"Draw, transfer to the weak hand and get an acceptable sight picture on the lower A-zone of T1, weak hand only. No trigger press.","goal":"No time goal. Smooth and safe first.","L":[["n",5],[0.2,5],[0.1,5],[0,10],[-0.1,5]]},
+{"n":7,"name":"Burkett Reloads","dist":"30 ft","tg":"T1","start":"Gun on target, freestyle.","proc":"Press the mag release while bringing a fresh mag just to the edge of the magwell, then stop.","goal":"1.0 s first; the author's best is 0.6 s.","L":[["n",10],[0.2,10],[0.1,10],[0,10],[-0.1,10],[-0.2,10]]},
+{"n":8,"name":"6 Reload 6","dist":"30 ft","tg":"T1-T3","start":"In box A, hands relaxed at sides.","proc":"Two shots each on T1-T3, reload, two shots each on T1-T3.","goal":"5 s first while seeing all A's; 4 s and under is excellent.","L":[["n",3],[0.2,3],[0.1,3],[0,5],[-0.1,3],["n",3]]},
+{"n":9,"name":"Surrender 6, Reload 6","dist":"30 ft","tg":"T1-T3","start":"In box A, hands above shoulders.","proc":"Two shots each on T1-T3, reload, two shots each on T1-T3.","goal":"5 s, then down in tenths; 4 s and under is great.","L":[["n",3],[0.2,3],[0.1,3],[0,5],[-0.1,3],["n",3]]},
+{"n":10,"name":"El Prez","dist":"30 ft","tg":"T1-T3","start":"Facing uprange, hands above shoulders.","proc":"Turn, draw, two shots each on T1-T3, reload, two shots each on T1-T3.","goal":"Relaxed 5 s first; 4 s is the eventual goal.","L":[["n",5],[0.1,3],[0.2,3],[0,3],[-0.1,3],["n",5]]},
+{"n":11,"name":"6 Reload Strong","dist":"30 ft","tg":"T1-T3","start":"In box A, hands relaxed at sides.","proc":"Two shots each on T1-T3 freestyle, reload, two shots each on T1-T3 strong hand only.","goal":"5 s first, then down to 4 s.","L":[["n",3],[0.2,3],[0.1,3],[0,5],[-0.1,3]]},
+{"n":12,"name":"6 Reload Weak","dist":"30 ft","tg":"T1-T3","start":"In box A, hands relaxed at sides.","proc":"Two shots each on T1-T3 freestyle, reload, two shots each on T1-T3 weak hand only.","goal":"5 s dry first, then confirm in live fire.","L":[["n",3],[0.2,3],[0.1,3],[0,5],[-0.1,3],["n",3]]},
+{"n":13,"name":"Front Sight Forward","dist":"21 ft","tg":"T1-T3, spaced wider than usual","start":"Hands at sides or surrender, facing downrange.","proc":"Draw and engage T1-T3 with two shots each.","goal":"2 s or less.","L":[["n",3],[0.2,3],[0,3],[-0.1,3]]},
+{"n":14,"name":"Front Sight Turn","dist":"21 ft","tg":"T1-T3","start":"Hands at sides or surrender, facing uprange.","proc":"Turn, draw and engage T1-T3 with two shots each.","goal":"Under 2 s.","L":[["n",3],[0.2,3],[0,3],[-0.1,3]]},
+{"n":15,"name":"2 Reload 2","dist":"15 ft","tg":"T1","start":"Hands at sides or surrender.","proc":"Draw, two shots on T1, reload, two shots on T1.","goal":"3 s first; under 2 s is very fast.","L":[["n",3],[0.2,3],[0,3],[-0.1,3]]},
+{"n":16,"name":"Bill Reload Drill","dist":"15 ft","tg":"T1","start":"Facing the target, hands relaxed at sides.","proc":"Draw, six shots on T1, reload, six shots on T1.","goal":"5 s to start.","L":[["n",3],[0.2,3],[0,3],[-0.1,3]]},
+{"n":17,"name":"Head Shot Sight Picture","dist":"30 ft","tg":"T1","start":"In box A, hands relaxed at sides.","proc":"Draw to an acceptable sight picture on the upper A/B (head) zone of T1, finger on the trigger. No trigger press.","goal":"1.0 s is a strong goal for any gun or division.","L":[["s",5,"super slow motion"],["n",5],[0.2,5],[0.1,5],[0,10],[-0.1,5]]},
+{"n":18,"name":"Table Draws","dist":"30 ft","tg":"T1","start":"Standing or seated in box A, gun on a table.","proc":"Pick up the gun and get an acceptable sight picture on the lower A-zone of T1. Run the ladder standing, then repeat it seated.","goal":"Smooth and safe first, then faster.","L":[["n",5,"standing"],[0.2,5,"standing"],[0.1,5,"standing"],[0,5,"standing"],[-0.1,5,"standing"],["n",5,"seated"],[0.2,5,"seated"],[0.1,5,"seated"],[0,5,"seated"],[-0.1,5,"seated"]]},
+{"n":19,"name":"1 X 6","dist":"30 ft","tg":"T1-T3","start":"In box A, hands relaxed at sides or above shoulders.","proc":"One shot each on the lower A-zone of T1, T2, T3, reload, then one shot each on the upper A-zone of T3, T2, T1.","goal":"4 s first; 3.5 s is the fast end.","L":[["n",5],[0.2,3],[0.1,3],[0,5],[-0.1,3],["n",5]]},
+{"n":20,"name":"3 on 3","dist":"30 ft","tg":"T1-T3","start":"Facing targets, hands at sides or above shoulders.","proc":"One shot each on the upper A/B zone of T1-T3, reload, then one shot each in reverse order.","goal":"5 s first; the author is at about 4 s.","L":[["n",5],[0.2,3],[0.1,3],[0,5],[-0.1,3],["n",5]]},
+{"n":21,"name":"Box to Box on the Side","dist":"30 ft","tg":"T1 and T2, boxes side by side","start":"In box A, hands at sides.","proc":"Draw, two shots on the lower A-zone of T1 from box A, move to box B, two shots on the lower A-zone of T2 from box B.","goal":"No time goal. Smooth footwork, then lower the baseline.","L":[["n",2,"one right, one left"],[0,4],[-0.1,4]]},
+{"n":22,"name":"Box to Box Forward","dist":"","tg":"T1, box B in front of box A","start":"In box A, hands at sides.","proc":"Draw, two shots on T1 from box A, move forward to box B, two more shots on T1 from box B.","goal":"No time goal; keep the box spacing the same every time.","L":[["n",2],[0,4],[-0.1,4],["n",2]]},
+{"n":23,"name":"Enter the Box","dist":"30 ft","tg":"T1","start":"Hands at sides, 1 or 3 steps behind the box.","proc":"Draw while entering the box and get an acceptable sight picture on the lower A-zone of T1. No trigger press.","goal":"No time goal; record your own times and lower them.","L":[["n",3,"1 step out"],["n",3,"3 steps out"],[0,3,"1 step out"],[0,3,"3 steps out"],[-0.1,3,"1 step out"],[-0.1,3,"3 steps out"]]},
+{"n":24,"name":"Upper 6 on the Move","dist":"30 ft","tg":"T1","start":"Facing the target, hands at sides.","proc":"Six shots on the upper A/B zone of T1 while walking forward.","goal":"Smooth, well-called shots; the author is around 3 s.","L":[["n",3],[0.2,3],[0.1,3],[0,5],[-0.1,3],["n",3]]},
+{"n":25,"name":"Forward 6 on 3, 3 on 3","dist":"30 ft","tg":"T1-T3","start":"Facing the targets, hands at sides.","proc":"At the signal, walk forward and fire two shots each on the lower A-zone of T1-T3, reload, then one shot each on the upper A/B zone of T1-T3, still walking forward.","goal":"The author is around 3.6 s. The head shots matter most.","L":[["n",3],[0.1,3],[0,5],[-0.1,3],["n",3]]},
+{"n":26,"name":"Walking the Triangle","dist":"","tg":"T1-T3, triangle with corners A, B, C","start":"Corner A, hands at sides.","proc":"One shot each on the upper A/B zone of T1-T3 while walking to the next corner. One lap of the triangle is one revolution.","goal":"About 2.5 s; change direction now and then.","u":"rev","L":[["n",2],[0.1,2],[0,2],[-0.1,2]]},
+{"n":27,"name":"Walking the Square","dist":"","tg":"T1-T3, square with corners A, B, C, D","start":"Corner A, hands at sides.","proc":"Two shots each on the lower A-zones of T1-T3 while moving to the next corner. One lap of the square is one revolution.","goal":"About 2.5 s; change direction now and then.","u":"rev","L":[["n",2],[0.1,2],[0,3],["n",2]]},
+{"n":28,"name":"Plate Index","dist":"30 ft","tg":"6 plates","start":"Facing the plates, hands at sides or surrender as listed.","proc":"Draw to an acceptable sight picture on one plate. No trigger press.","goal":"Under 1 s is outstanding.","L":[["n",6,"hands at sides"],["n",6,"surrender"],[0,6,"hands at sides"],[0,6,"surrender"],[-0.1,6,"hands at sides"],[-0.1,6,"surrender"]]},
+{"n":29,"name":"Straight Plates","dist":"30 ft","tg":"6 plates","start":"Facing the plates, hands at sides.","proc":"Draw and engage each plate with one shot.","goal":"3.5 s first; the author's best dry is 2.1 s.","L":[["n",6],[0.2,6],[0.1,6],[0,6],[-0.1,3]]},
+{"n":30,"name":"Plate Transitions","dist":"30 ft","tg":"6 plates, numbered 1-6","start":"Facing the plates, hands at sides or surrender as listed.","proc":"Draw and engage plates 1, 6, 2, 5, 3, 4 in that order.","goal":"The author's baseline is about 3 s.","L":[["n",3,"hands at sides"],["n",3,"surrender"],[0,3,"hands at sides"],[0,3,"surrender"],[-0.1,3,"hands at sides"],[-0.1,3,"surrender"]]},
+{"n":31,"name":"Plate Loads","dist":"30 ft","tg":"6 plates, numbered 1-6","start":"Facing the plates, hands at sides or surrender as listed.","proc":"Engage plates 1-3, reload, then plates 4-6.","goal":"Under 4 s is great; the author is at 3.3 s.","L":[["n",3,"hands at sides"],["n",3,"surrender"],[0,3,"hands at sides"],[0,3,"surrender"],[-0.1,3,"hands at sides"],[-0.1,3,"surrender"]]},
+{"n":32,"name":"Plates on the Move","dist":"30 ft","tg":"6 plates, numbered 1-6","start":"Facing the plates, hands at sides.","proc":"Draw, walk forward and engage the plates in the order listed for each step.","goal":"Smoothness and vision over speed; the author is at 2.8 s.","L":[["n",1,"plates 1-6"],["n",1,"plates 6-1"],[0,1,"plates 1-6"],[0,1,"plates 6-1"],[-0.1,1,"plates 1-6"],[-0.1,1,"plates 6-1"]]},
+{"n":33,"name":"Moving Plate Loads","dist":"30 ft","tg":"6 plates, numbered 1-6","start":"Facing the plates, hands at sides.","proc":"Walking forward, engage plates 1-3 (or 6-4), reload, then the remaining plates while still walking.","goal":"The author's baseline is 4 s.","L":[["n",6],[0.1,6],[0,6],[-0.1,6]]},
+{"n":34,"name":"Plate Reload Strong","dist":"30 ft","tg":"6 plates, numbered 1-6","start":"Facing the plates, hands at sides.","proc":"Plates 1-3 freestyle, reload, then plates 6-4 strong hand only.","goal":"Get it right first; the author is about 4 s.","L":[["n",3],[0.1,3],[0,3],[-0.1,3]]},
+{"n":35,"name":"Plate Reload Weak","dist":"30 ft","tg":"6 plates, numbered 1-6","start":"Facing the plates, hands at sides.","proc":"Plates 6-4, reload, then plates 1-3 weak hand only.","goal":"Under 5 s is great.","L":[["n",3],[0.1,3],[0,3],[-0.1,3]]},
+{"n":36,"name":"Turning Plate Index","dist":"30 ft","tg":"6 plates, numbered 1-6","start":"Facing away from the plates, hands above shoulders.","proc":"Turn, draw and get an acceptable sight picture on the called plate. No trigger press. One plate per par string, working through plates 1-6.","goal":"Around 1 s eventually; the author is at 0.9 s.","L":[["n",6,"plates 1-6"],[0.1,6,"plates 1-6"],[0,6,"plates 1-6"],[-0.1,6,"plates 1-6"]]},
+{"n":37,"name":"El Platezente","dist":"30 ft","tg":"6 plates","start":"Facing away from the plates, hands above shoulders.","proc":"Turn, draw, engage three plates, reload, then the remaining three.","goal":"5 s first; the author is at 3.5 s.","L":[["n",3],[0.1,3],[0,3],[-0.1,3]]},
+{"n":38,"name":"Shoot Off","dist":"30 ft","tg":"6 plates, numbered 1-6","start":"Facing the plates, hands at sides or surrender.","proc":"Engage plates 1-5 (or 6-2), mandatory reload, then the last plate.","goal":"5 s first; the author is around 3.2 s.","L":[["n",3],[0.1,3],[0,3],[-0.1,3]]}
+]}
+;
+const RRD=n=>RR.drills.find(d=>d.n===n)||RR.drills[0];
+const RRG=n=>RR.groups.find(g=>n>=g.a&&n<=g.b)||RR.groups[0];
+const rrNew=()=>({plan:'standard',next:'A',cur:null,sessions:[],base:{},view:1});
+if(!S.rr||typeof S.rr!=='object')S.rr=rrNew();
+S.rr={...rrNew(),...S.rr};
+if(S.prog!==2)S.prog=1;
+const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const rotName=r=>r==='A'?'drills 15-27':'drills 28-38';
+function rrList(plan,rot){return plan==='accel'?rng(1,38):rng(1,14).concat(rot==='A'?rng(15,27):rng(28,38))}
+const rrSess=()=>S.rr.sessions.find(s=>s.id===S.rr.cur)||null;
+const rrLast=()=>rrSess()||S.rr.sessions[S.rr.sessions.length-1]||null;
+function rrSd(s,n){const d=RRD(n);const x=s.d[n]||(s.d[n]={});x.reps=x.reps||d.L.map(()=>[0,0]);while(x.reps.length<d.L.length)x.reps.push([0,0]);x.sets=x.sets||0;x.done=!!x.done;x.note=x.note||'';x.hist=x.hist||[];return x}
+const rrBaseList=n=>S.rr.base[n]||[];
+const rrBase=n=>{const b=rrBaseList(n);return b.length?b[b.length-1].v:null};
+const offLabel=k=>k==='s'?'slow motion, no timer':k==='n'?'no par time':k===0?'at baseline':(k>0?'+':'-')+Math.abs(k).toFixed(1)+' '+(k>0?'over':'under')+' baseline';
+function stepLabel(d,st){const u=d.u==='rev'?(st[1]===1?' revolution':' revolutions'):'';return st[1]+u+' '+(st[2]&&st[0]==='s'?st[2]+', no timer':offLabel(st[0]))+(st[2]&&st[0]!=='s'?', '+st[2]:'')}
+function stepPar(n,st){if(typeof st[0]!=='number')return null;const b=rrBase(n);return b==null?null:Math.max(0.05,Math.round((b+st[0])*100)/100)}
+const stepFull=(st,r)=>r[0]+r[1]>=st[1];
+function rrDrillFull(n,x){const d=RRD(n);return d.L.length>0&&d.L.every((st,k)=>stepFull(st,x.reps[k]))}
+const rrRepTotals=x=>x.reps.reduce((a,r)=>[a[0]+r[0],a[1]+r[1]],[0,0]);
+const daysAgo=ts=>Math.floor((Date.now()-ts)/86400000);
+
+function rrStart(){
+  if(rrSess())return;
+  const plan=S.rr.plan,rot=plan==='standard'?S.rr.next:null,id=Date.now();
+  S.rr.sessions.push({id,ts:id,end:null,plan,rot,list:rrList(plan,rot),d:{}});S.rr.cur=id;
+  addLog({ty:'sessStart',prog:2,sid:id,plan,rot});
+  if(!rrList(plan,rot).includes(S.rr.view))S.rr.view=1;
+}
+function rrFinish(){
+  const s=rrSess();if(!s)return;s.end=Date.now();S.rr.cur=null;
+  if(s.plan==='standard'&&s.rot)S.rr.next=s.rot==='A'?'B':'A';
+  addLog({ty:'sessEnd',prog:2,sid:s.id,plan:s.plan,rot:s.rot,done:s.list.filter(n=>s.d[n]&&s.d[n].done).length,of:s.list.length});
+}
+function rrSetRot(r){
+  const s=rrSess();S.rr.next=r;
+  if(s&&s.plan==='standard'){s.rot=r;s.list=rrList('standard',r);addLog({ty:'sessRot',prog:2,sid:s.id,rot:r})}
+}
+
+function renderRRPanel(){
+  const s=rrSess(),plan=S.rr.plan;
+  document.querySelectorAll('[data-plan]').forEach(b=>b.classList.toggle('on',b.dataset.plan===plan));
+  document.querySelectorAll('[data-rot]').forEach(b=>b.classList.toggle('on',b.dataset.rot===(s&&s.rot?s.rot:S.rr.next)));
+  $('rrRotRow').hidden=plan!=='standard'||(s&&s.plan!=='standard');
+  const list=s?s.list:rrList(plan,S.rr.next);
+  const done=s?list.filter(n=>s.d[n]&&s.d[n].done).length:0;
+  $('rrPlanNote').textContent=plan==='accel'?'Accelerated: all 38 drills every session.':'Standard: drills 1-14 every session, then '+rotName(s&&s.rot?s.rot:S.rr.next)+'. The rotation switches each time you finish a session.';
+  $('rrState').textContent=s?'Session in progress':'No session running';
+  $('rrCount').textContent=s?done+' of '+list.length+' drills done':list.length+' drills in the next session';
+  $('rrBar').style.width=(s?done/list.length*100:0)+'%';
+  $('rrGo').textContent=s?'Finish session':'Start session';$('rrGo').classList.toggle('stop',!!s);
+  $('rrSince').textContent=S.rr.sessions.filter(x=>x.end).length+' sessions finished'+(s?', started '+fTime(s.ts):'');
+  $('rrChips').innerHTML=RR.groups.map(g=>`<div class="wk"><div><strong>${g.a}-${g.b}</strong><small>${esc(g.name)}</small></div><div class="chips">${rng(g.a,g.b).map(n=>{const x=s&&s.d[n],inl=list.includes(n),dn=x&&x.done,pr=x&&!dn&&rrRepTotals(rrSd(s,n)).some(v=>v>0);return `<button class="cell chip${dn?' done':pr?' half':''}${inl?'':' out'}${S.rr.view===n?' cur':''}" data-rr="${n}" aria-label="Drill ${n}${dn?', done':''}${inl?'':', not in this session'}">${n}</button>`}).join('')}</div></div>`).join('');
+}
+function renderRRDrill(){
+  const n=S.rr.view,d=RRD(n),g=RRG(n),s=rrSess(),x=s?rrSd(s,n):null,b=rrBase(n),bl=rrBaseList(n),list=s?s.list:rrList(S.rr.plan,S.rr.next),inl=list.includes(n);
+  $('rrTitle').innerHTML=`${n}. ${esc(d.name)}<span class="badge">${esc(g.name)}</span>`;
+  $('rrMeta').textContent=s?(inl?'In this session':'Not in this session\'s rotation; reps still count'):'Start a session to log reps';
+  const idx=list.indexOf(n);$('rrPrev').disabled=idx<=0&&inl;$('rrNext').disabled=inl&&idx===list.length-1;
+  const mk=$('rrMark');mk.disabled=!s;mk.classList.toggle('on',!!(x&&x.done));mk.textContent=x&&x.done?'Drill done':'Mark drill done';
+  if(d.pending){$('rrBody').innerHTML=`<article class="drill"><h3>Details not added yet</h3><p>Send a photo of page 25 to add this drill's setup, procedure and rep ladder. You can still mark it done for this session.</p></article>`;return}
+  const tot=x?rrRepTotals(x):[0,0];
+  const stale=bl.length&&daysAgo(bl[bl.length-1].ts)>=7;
+  const ladder=d.L.map((st,k)=>{const r=x?x.reps[k]:[0,0],full=stepFull(st,r),p=stepPar(n,st),num=typeof st[0]==='number';
+    return `<tr class="${full?'full':''}"><td data-l="Step">${esc(stepLabel(d,st))}</td><td class="pn" data-l="Par">${st[0]==='s'?'none':st[0]==='n'?'no par':p==null?'set baseline':f2(p)+' s'}</td><td class="pn" data-l="Reps">${r[0]+r[1]}/${st[1]}</td><td data-l="Log"><div class="btns"><button class="yes sm" data-rrs="ok" data-k="${k}" ${!s||full?'disabled':''} aria-label="Clean rep, step ${k+1}">Clean</button><button class="sm" data-rrs="miss" data-k="${k}" ${!s||full?'disabled':''} aria-label="Missed rep, step ${k+1}">Miss</button>${st[0]==='s'?'':`<button class="sm" data-rrs="time" data-k="${k}" ${num&&p==null?'title="Set a baseline first"':''}>Time</button>`}</div></td></tr>`}).join('');
+  $('rrBody').innerHTML=`<div class="rrgrid">
+  <article class="drill"><dl>${d.dist?`<dt>Distance</dt><dd>${esc(d.dist)}</dd>`:''}<dt>Targets</dt><dd>${esc(d.tg)}</dd><dt>Start</dt><dd>${esc(d.start)}</dd><dt>Procedure</dt><dd>${esc(d.proc)}</dd><dt>Goal</dt><dd>${esc(d.goal)}</dd></dl>
+    <div class="track"><div class="par"><div><span class="lbl">Baseline par</span><div class="v">${b==null?'<small>not set</small>':f2(b)+'<small> s</small>'}</div></div>
+      <div><input id="rrBaseIn" type="number" step="0.05" min="0.1" placeholder="${b==null?'e.g. 1.50':f2(b)}" aria-label="New baseline in seconds"> <button id="rrBaseSave">Record baseline</button></div></div>
+      <div class="hist">${bl.length?'Baseline history: '+bl.slice(-6).map(e=>f2(e.v)+' ('+fDate(e.ts).replace(/, \d{4}$/,'')+')').join(' > ')+(stale?'. Last recorded '+daysAgo(bl[bl.length-1].ts)+' days ago; re-test it this week.':''):'Your baseline is the time at which you see all A\'s on every shot, done smoothly. Run the drill without the timer first, then record it here.'}</div>
+      <div class="flash" id="rrFl" role="status"></div></div>
+  </article>
+  <article class="drill"><div class="dtop"><h3>Rep ladder</h3><span class="hist">${tot[0]} clean, ${tot[1]} missed, ${x?x.sets:0} ${x&&x.sets===1?'set':'sets'} timed</span></div>
+    <div class="scroll"><table class="lad"><thead><tr><th>Step</th><th>Par</th><th>Reps</th><th>Log</th></tr></thead><tbody>${ladder}</tbody></table></div>
+    <div class="btns"><button data-rrs="undo" ${x&&x.hist.length?'':'disabled'}>Undo last rep</button></div>
+    <div class="notebox"><label for="rrNote">Session notes for this drill</label><textarea id="rrNote" rows="3" ${s?'':'disabled'} placeholder="${s?'What you saw, gear changes, what to fix next':'Start a session to add notes'}">${esc(x?x.note:'')}</textarea><small id="rrNs"></small></div>
+  </article></div>`;
+}
+function renderRR(){renderRRPanel();renderRRDrill()}
+function rrGo(n,scroll){S.rr.view=n;save();renderRR();renderLog();try{history.replaceState(null,'','#rr-'+n)}catch(e){}if(scroll)$('rrSec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function rrLoadTimer(n,k,stay){
+  const d=RRD(n),st=d.L[k],p=stepPar(n,st);T.for=null;T.rr={n,k};
+  $('tUsePar').checked=p!=null;if(p!=null)$('tPar').value=f2(p);
+  $('tFor').textContent='R&R '+n+': '+d.name+', '+stepLabel(d,st)+(p==null&&st[0]!=='n'?' (set a baseline for par)':'');$('tManual').hidden=false;
+  if(stay)return;
+  window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-rr]');if(c){rrGo(+c.dataset.rr,true);return}
+  const pb=e.target.closest('[data-plan]');if(pb){if(rrSess()){$('rrMsg').textContent='Finish the current session before switching plans.';return}S.rr.plan=pb.dataset.plan;save();renderRR();return}
+  const rb=e.target.closest('[data-rot]');if(rb){rrSetRot(rb.dataset.rot);save();renderRR();renderLog();return}
+  const a=e.target.closest('[data-rrs]');if(!a)return;
+  const n=S.rr.view,d=RRD(n),s=rrSess(),act=a.dataset.rrs,k=+a.dataset.k;
+  if(act==='time'){rrLoadTimer(n,k);return}
+  if(!s)return;const x=rrSd(s,n);let fl='';
+  if(act==='ok'||act==='miss'){const st=d.L[k],r=x.reps[k];if(stepFull(st,r))return;r[act==='ok'?0:1]++;x.hist.push(k+(act==='ok'?':o':':m'));
+    addLog({ty:act==='ok'?'rrok':'rrmiss',prog:2,sid:s.id,n,k,par:stepPar(n,st)});
+    if(stepFull(st,r)){const open=j=>!stepFull(d.L[j],x.reps[j]);let nk=d.L.findIndex((t,j)=>j>k&&open(j));if(nk<0)nk=d.L.findIndex((t,j)=>open(j));
+      if(nk>=0){fl='Step done. Next: '+stepLabel(d,d.L[nk])+'.';if(T.rr&&T.rr.n===n)rrLoadTimer(n,nk,true)}
+      else if(!x.done){x.done=true;addLog({ty:'rrDone',prog:2,sid:s.id,n,auto:true});fl='Ladder complete. Drill marked done.'}}}
+  else if(act==='undo'){const h=x.hist.pop();if(h){const[kk,t]=h.split(':');x.reps[+kk][t==='o'?0:1]--;addLog({ty:'rrundo',prog:2,sid:s.id,n,k:+kk});fl='Undone.'}}
+  save();renderRR();renderLog();if(!$('rep').hidden)buildReport();if(fl&&$('rrFl'))$('rrFl').textContent=fl;
+});
+document.addEventListener('click',e=>{
+  if(e.target.id==='rrBaseSave'){const v=parseFloat($('rrBaseIn').value),n=S.rr.view;if(!(v>0)){$('rrFl').textContent='Enter a baseline above 0.';return}
+    (S.rr.base[n]=S.rr.base[n]||[]).push({ts:Date.now(),v:Math.round(v*100)/100});addLog({ty:'base',prog:2,sid:S.rr.cur,n,par:v});save();
+    const s0=rrSess(),x0=s0?rrSd(s0,n):null,L0=RRD(n).L;let kk=T.rr&&T.rr.n===n?T.rr.k:L0.findIndex((st,j)=>typeof st[0]==='number'&&!(x0&&stepFull(st,x0.reps[j])));if(kk<0)kk=L0.findIndex(st=>typeof st[0]==='number');if(kk>=0)rrLoadTimer(n,kk,true);renderRR();renderLog();$('rrFl').textContent='Baseline recorded: '+f2(v)+' s.'+(kk>=0?' Par timer loaded with '+stepLabel(RRD(n),L0[kk])+(stepPar(n,L0[kk])!=null?' ('+f2(stepPar(n,L0[kk]))+' s)':'')+'.':'')}
+});
+let rrNoteT=0;
+document.addEventListener('input',e=>{if(e.target.id!=='rrNote')return;const s=rrSess();if(!s)return;rrSd(s,S.rr.view).note=e.target.value;clearTimeout(rrNoteT);rrNoteT=setTimeout(()=>{save();const z=$('rrNs');if(z)z.textContent='Saved'},400)});
+document.addEventListener('change',e=>{if(e.target.id!=='rrNote')return;const s=rrSess();if(!s)return;addLog({ty:'note',prog:2,sid:s.id,n:S.rr.view,tx:e.target.value.trim()});save();renderLog()});
+$('rrGo').onclick=()=>{if(rrSess())rrFinish();else rrStart();save();renderRR();renderLog();$('rrMsg').textContent=''};
+$('rrMark').onclick=()=>{const s=rrSess();if(!s)return;const x=rrSd(s,S.rr.view);x.done=!x.done;addLog({ty:x.done?'rrDone':'rrOpen',prog:2,sid:s.id,n:S.rr.view});save();renderRR();renderLog()};
+function rrStepNav(dir){const s=rrSess(),list=s?s.list:rrList(S.rr.plan,S.rr.next),i=list.indexOf(S.rr.view);const nn=i<0?list[0]:list[Math.min(list.length-1,Math.max(0,i+dir))];rrGo(nn)}
+$('rrPrev').onclick=()=>rrStepNav(-1);$('rrNext').onclick=()=>rrStepNav(1);
+$('rrReport').onclick=()=>$('dReport').onclick();
+
+/* R&R session report */
+function rrStats(s,n){const x=s.d[n];if(!x)return null;const E=S.log.filter(e=>e.sid===s.id&&e.n===n&&e.ty==='set'&&e.prog===2),best=E.filter(e=>!e.atPar).map(e=>e.tm);return{x:rrSd(s,n),tot:rrRepTotals(rrSd(s,n)),sets:E,best:best.length?Math.min(...best):null}}
+function buildRRReport(fmt){
+  const s=rrLast();if(!s)return 'No R&R sessions yet. Start a session to build a report.';
+  const planTxt=s.plan==='accel'?'Accelerated, all 38 drills':'Standard, drills 1-14 + '+(s.rot==='A'?'15-27':'28-38');
+  const when=fDate(s.ts)+', '+fTime(s.ts)+(s.end?' to '+fTime(s.end):' (in progress)');
+  const act=s.list.concat(Object.keys(s.d).map(Number).filter(n=>!s.list.includes(n))).filter(n=>{const t=rrStats(s,n);return t&&(t.x.done||t.tot[0]+t.tot[1]>0||t.x.sets||t.x.note.trim())});
+  const done=s.list.filter(n=>s.d[n]&&s.d[n].done);const notDone=s.list.filter(n=>!(s.d[n]&&s.d[n].done));
+  if(fmt==='text'){
+    const o=['Dry Fire R&R session ('+planTxt+')',when,'Drills done: '+done.length+' of '+s.list.length];
+    act.forEach(n=>{const t=rrStats(s,n),b=rrBase(n);o.push(n+') '+RRD(n).name+': '+(t.x.done?'done':'not done')+'.'+(b!=null?' Baseline '+f2(b)+' s.':'')+' '+t.tot[0]+' clean, '+t.tot[1]+' missed.'+(t.x.sets?' '+t.x.sets+(t.x.sets===1?' set':' sets')+(t.best!=null?' (best '+f2(t.best)+' s)':'')+'.':''));if(t.x.note.trim())o.push('Note: '+t.x.note.trim().replace(/\s+/g,' '))});
+    if(notDone.length)o.push('Not done: '+notDone.join(', '));
+    return o.join('\n');
+  }
+  const o=['Subject: Dry Fire R&R session report, '+fDate(s.ts),'','Refinement and Repetition dry fire session','Plan: '+planTxt,'When: '+when,'Drills done: '+done.length+' of '+s.list.length+(notDone.length?' (not done: '+notDone.join(', ')+')':'')];
+  act.forEach(n=>{const d=RRD(n),t=rrStats(s,n),b=rrBase(n);o.push('','DRILL '+n+': '+d.name,'Status: '+(t.x.done?'Done':'Not done'),'Baseline: '+(b==null?'not set':f2(b)+' s'));
+    d.L.forEach((st,k)=>{const r=t.x.reps[k];if(r[0]+r[1])o.push('  '+stepLabel(d,st)+(stepPar(n,st)!=null?' ('+f2(stepPar(n,st))+' s)':'')+': '+r[0]+' clean, '+r[1]+' missed')});
+    o.push('Reps: '+t.tot[0]+' clean, '+t.tot[1]+' missed','Sets timed: '+t.x.sets+(t.sets.length?' ('+t.sets.map(z=>f2(z.tm)+(z.atPar?' to par':'')).join(', ')+')':''),'Notes: '+(t.x.note.trim()||'None'))});
+  o.push('','Sent from the Dry Fire Programs app.');
+  return o.join('\n');
+}
 
 /* timer */
-const T={phase:'idle',run:0,for:null,ctx:null,raf:0,startAt:0,parAt:0,loopT:0,osc:[]};
+const T={phase:'idle',run:0,for:null,rr:null,ctx:null,raf:0,startAt:0,parAt:0,loopT:0,osc:[]};
 const CMD1='Are you ready?',CMD2='Standby',CMD3='Make ready for your next string!';
-function loadTimer(d,i){
-  const t=dr(d.day,i),x=d.drills[i];T.for=d.day+'-'+i;
+function loadTimer(d,i,stay){
+  const t=dr(d.day,i),x=d.drills[i];T.for=d.day+'-'+i;T.rr=null;
   const m=isMatch(d);$('tUsePar').checked=!m&&t.par!=null;if(t.par!=null)$('tPar').value=f2(t.par);
-  $('tFor').textContent='Day '+d.day+': '+x.name+(m?' (no par)':'');
+  $('tFor').textContent='Day '+d.day+': '+x.name+(m?' (no par)':'');$('tManual').hidden=false;
+  if(stay)return;
   window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 function beep(at,freq,dur){const c=T.ctx,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(0.35,at+0.005);g.gain.setValueAtTime(0.35,at+dur-0.01);g.gain.exponentialRampToValueAtTime(0.0001,at+dur);o.connect(g).connect(c.destination);o.start(at);o.stop(at+dur+0.02);T.osc.push(o)}
@@ -424,7 +735,8 @@ function say(text){return new Promise(res=>{
   setTimeout(fin,1500+text.length*110);
 })}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const setState=t=>{$('tState').textContent=t};
+const setState=t=>{$('tState').textContent=t;mirror()};
+function mirror(){const r=$('tRead').textContent,st=$('tState').textContent,hot=$('tRead').classList.contains('hot');document.querySelectorAll('.mirRead').forEach(el=>{el.textContent=r;el.classList.toggle('hot',hot)});document.querySelectorAll('.mirState').forEach(el=>el.textContent=st);document.querySelectorAll('.mirGo').forEach(el=>el.textContent=T.phase==='idle'?'Start 10 reps':'Stop')}
 async function startRun(){
   try{if(!T.ctx)T.ctx=new (window.AudioContext||window.webkitAudioContext)();T.ctx.resume&&T.ctx.resume()}catch(e){T.ctx=null}
   try{speechSynthesis.cancel()}catch(e){}
@@ -446,58 +758,121 @@ function tick(run){
   if(run!==T.run||T.phase!=='timing')return;const n=performance.now();
   if(n<T.startAt)setState(CMD2);
   else if(T.parAt&&n>=T.parAt){$('tRead').textContent=f2((T.parAt-T.startAt)/1000);$('tRead').classList.add('hot');setState('Par');finishString(run,true,(T.parAt-T.startAt)/1000,true);return}
-  else{const el=(n-T.startAt)/1000;$('tRead').textContent=f2(el);setState('Go');if(!T.parAt&&el>=30){finishString(run,true,30,false);return}}
+  else{const el=(n-T.startAt)/1000;$('tRead').textContent=f2(el);setState('Go');mirror();if(!T.parAt&&el>=30){finishString(run,true,30,false);return}}
   T.raf=requestAnimationFrame(()=>tick(run));
 }
 async function finishString(run,mayLoop,tm,atPar){
   T.phase='done';cancelAnimationFrame(T.raf);logString(tm,atPar);
   await wait(450);if(run!==T.run)return;
+  if(T.blockDone){T.blockDone=false;$('tLoop').checked=false;setState('Drill complete!');if(hasVoice())await say('Drill complete!');if(run!==T.run)return;resetBtn();T.phase='idle';setState('Drill complete! Rate the block.');mirror();return}
   if(hasVoice()){setState(CMD3);await say(CMD3);if(run!==T.run)return}
   if(mayLoop&&$('tLoop').checked){
     const rest=Math.max(1,parseFloat($('tRest').value)||5);setState('Next string in '+rest+' s');
     T.loopT=setTimeout(()=>{if(run===T.run)startRun()},rest*1000);return}
-  resetBtn();T.phase='idle';if(!hasVoice())setState('Done');else setState(CMD3);
+  resetBtn();T.phase='idle';if(!hasVoice())setState('Done');else setState(CMD3);mirror();
 }
 function logString(tm,atPar){
-  let day=null,i=-1;if(T.for){[day,i]=T.for.split('-').map(Number);dr(day,i).sets++}
-  addLog({ty:'set',day,i,tm,atPar,par:T.curPar});save();
+  let day=null,i=-1;
+  if(T.rr){const s=rrSess(),n=T.rr.n;if(s)rrSd(s,n).sets++;addLog({ty:'set',prog:2,sid:s?s.id:null,n,k:T.rr.k,tm,atPar,par:T.curPar});save();if(S.prog===2&&!(document.activeElement&&document.activeElement.matches('textarea')))renderRR();renderLog();if(!$('rep').hidden)buildReport();return}
+  let cnt=false,left=null;
+  if(T.for){[day,i]=T.for.split('-').map(Number);const t=dr(day,i),mm=isMatch(dayOf(day));t.sets++;
+    if(!t.await&&(mm||atPar)){cnt=true;t.left=Math.max(0,t.left-1);left=t.left;if(t.left===0){t.await=true;T.blockDone=true}}}
+  addLog({ty:'set',day,i,tm,atPar,par:T.curPar,cnt:cnt||undefined,left:cnt?left:undefined});save();
   if(day===S.day&&!(document.activeElement&&document.activeElement.matches('textarea')))renderDay();
   renderLog();if(!$('rep').hidden&&day===S.day)buildReport();
 }
-function resetBtn(){$('tGo').textContent='Start';$('tGo').classList.remove('stop')}
-function stopAll(){T.run++;T.phase='idle';cancelAnimationFrame(T.raf);clearTimeout(T.loopT);T.osc.forEach(o=>{try{o.stop()}catch(e){}});try{speechSynthesis.cancel()}catch(e){}resetBtn()}
+function resetBtn(){$('tGo').textContent='Start';$('tGo').classList.remove('stop');mirror()}
+function stopAll(){T.run++;T.phase='idle';T.blockDone=false;cancelAnimationFrame(T.raf);clearTimeout(T.loopT);T.osc.forEach(o=>{try{o.stop()}catch(e){}});try{speechSynthesis.cancel()}catch(e){}resetBtn()}
 function toggle(){
   if(T.phase==='idle'){startRun();return}
   if(T.phase==='timing'&&performance.now()>=T.startAt){
     /* shooter finished the string before par or with no par: end it like a completed string */
     const el=(performance.now()-T.startAt)/1000;stopAll();$('tRead').textContent=f2(el);
-    const run=T.run;T.phase='done';$('tGo').textContent='Stop';$('tGo').classList.add('stop');finishString(run,false,el,false);return}
+    const run=T.run,lk=T.for&&isMatch(dayOf(+T.for.split('-')[0]));T.phase='done';$('tGo').textContent='Stop';$('tGo').classList.add('stop');finishString(run,!!lk,el,false);return}
   stopAll();setState('Stopped');
 }
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 try{const v=localStorage.getItem(KEY+'-voice');if(v==='0')$('tVoice').checked=false}catch(e){}
 $('tVoice').addEventListener('change',()=>{try{localStorage.setItem(KEY+'-voice',$('tVoice').checked?'1':'0')}catch(e){}});
 $('tGo').onclick=toggle;
+$('tManual').onclick=()=>{T.for=null;T.rr=null;$('tFor').textContent='Manual par';$('tManual').hidden=true;$('tUsePar').checked=true};
+/* ===== Session timer: count up or down, alarm ===== */
+const CK=KEY+'-clock';
+let C={mode:'down',label:'Warm-up',mins:10,secs:0,alarm:true,run:false,start:0,acc:0,fired:false};
+try{const v=JSON.parse(localStorage.getItem(CK)||'null');if(v)C={...C,...v}}catch(e){}
+const ckSave=()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}};
+const ckTarget=()=>Math.max(0,(+C.mins||0)*60+(+C.secs||0));
+const ckEl=()=>C.acc+(C.run?(Date.now()-C.start)/1000:0);
+const mmss=t=>{t=Math.max(0,t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=Math.floor(t%60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+let ckRaf=0,ckAlarmT=0,ckAlarmN=0,wake=null;
+function ckAudio(){try{if(!T.ctx)T.ctx=new (window.AudioContext||window.webkitAudioContext)();T.ctx.resume&&T.ctx.resume()}catch(e){}}
+function ckRing(){
+  ckAlarmN=0;$('ckDismiss').hidden=false;$('ckBox').classList.add('ring');
+  try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}
+  const one=()=>{if(T.ctx){const t=T.ctx.currentTime;T.osc=T.osc||[];[0,.25,.5].forEach(o=>beep(t+o,2900,.18))}if(++ckAlarmN<30)ckAlarmT=setTimeout(one,1500);else ckQuiet()};
+  one();if(hasVoice())say(C.label==='Warm-up'?'Warm-up complete':'Time');
+}
+function ckQuiet(){clearTimeout(ckAlarmT);$('ckDismiss').hidden=true;$('ckBox').classList.remove('ring')}
+async function ckWake(on){try{if(on&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
+function ckLog(status){const el=ckEl();if(el<1)return;addLog({ty:'clock',lbl:C.label,mode:C.mode,tm:Math.round(el),st:status,dur:(C.mode==='down'||C.alarm)&&ckTarget()?ckTarget():undefined,prog:S.prog===2?2:undefined,sid:S.prog===2&&S.rr.cur?S.rr.cur:undefined,day:S.prog===2?null:S.day});save();renderLog()}
+function ckTick(){
+  cancelAnimationFrame(ckRaf);const el=ckEl(),tg=ckTarget(),down=C.mode==='down';
+  const shown=down?Math.max(0,tg-el):el;$('ckRead').textContent=mmss(down?Math.ceil(shown-1e-9):shown);document.querySelectorAll('.mirCkBtn').forEach(b=>b.textContent=C.run?'Session timer '+$('ckRead').textContent:'Start session timer');
+  $('ckBar').style.width=(tg?Math.min(100,el/tg*100):0)+'%';$('ckBarW').hidden=!(down||C.alarm)||!tg;
+  if(C.run&&tg&&(down||C.alarm)&&el>=tg&&!C.fired){C.fired=true;ckSave();ckRing();
+    if(down){C.acc=tg;C.run=false;ckSave();ckLog('finished');ckWake(false);ckUI()}}
+  if(C.run)ckRaf=requestAnimationFrame(()=>setTimeout(ckTick,200));
+}
+function ckUI(){
+  document.querySelectorAll('[data-ckm]').forEach(b=>b.classList.toggle('on',b.dataset.ckm===C.mode));
+  document.querySelectorAll('[data-ckl]').forEach(b=>b.classList.toggle('on',b.dataset.ckl===C.label));
+  $('ckGo').textContent=C.run?'Pause':ckEl()>0&&!(C.mode==='down'&&ckEl()>=ckTarget())?'Resume':'Start';$('ckGo').classList.toggle('stop',C.run);
+  $('ckM').value=C.mins;$('ckS').value=C.secs;$('ckAl').checked=C.alarm;
+  $('ckAlRow').hidden=C.mode==='down';$('ckSetLbl').textContent=C.mode==='down'?'Count down from':'Alarm at';
+  const lock=C.run||ckEl()>0;['ckM','ckS'].forEach(i=>$(i).disabled=lock);document.querySelectorAll('[data-ckp],[data-ckm]').forEach(b=>b.disabled=lock);
+  $('ckSub').textContent=C.label+(C.mode==='down'?', counting down':', counting up'+(C.alarm&&ckTarget()?' with alarm at '+mmss(ckTarget()):''));
+  ckTick();
+}
+$('ckGo').onclick=()=>{ckAudio();ckQuiet();
+  if(C.run){C.acc=ckEl();C.run=false;ckWake(false)}
+  else{if(C.mode==='down'&&ckEl()>=ckTarget()){C.acc=0;C.fired=false}if(C.mode==='down'&&!ckTarget()){$('ckMsg').textContent='Set a time to count down from.';return}
+    if(ckEl()===0)C.fired=false;C.start=Date.now();C.run=true;ckWake(true)}
+  $('ckMsg').textContent='';ckSave();ckUI()};
+$('ckReset').onclick=()=>{ckQuiet();if(ckEl()>=1&&!(C.mode==='down'&&C.fired))ckLog(C.mode==='down'?'stopped early':'stopped');C.run=false;C.acc=0;C.fired=false;ckWake(false);ckSave();ckUI()};
+$('ckDismiss').onclick=ckQuiet;
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-ckm]');if(m){C.mode=m.dataset.ckm;ckSave();ckUI();return}
+  const l=e.target.closest('[data-ckl]');if(l){C.label=l.dataset.ckl;ckSave();ckUI();return}
+  const p=e.target.closest('[data-ckp]');if(p){C.mins=+p.dataset.ckp;C.secs=0;ckSave();ckUI()}
+});
+['ckM','ckS'].forEach(i=>$(i).addEventListener('input',()=>{C.mins=Math.max(0,Math.min(600,parseInt($('ckM').value)||0));C.secs=Math.max(0,Math.min(59,parseInt($('ckS').value)||0));ckSave();ckTick();$('ckSub').textContent=C.label+(C.mode==='down'?', counting down':', counting up')}));
+$('ckAl').addEventListener('change',()=>{C.alarm=$('ckAl').checked;ckSave();ckUI()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){ckTick();if(C.run)ckWake(true)}});
+ckUI();
+
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/^(INPUT|TEXTAREA|BUTTON|A|SELECT)$/.test(e.target.tagName)){e.preventDefault();toggle()}});
 
 
 /* backup and restore */
 const msg=t=>{$('bMsg').textContent=t};
-const COLS=['Record','Timestamp','Date','Time','Day','Drill #','Drill','Event','Event code','Par (s)','From par (s)','String time (s)','Ran to par','Match mode','Details','Note','Streak','Reps good','Reps failed','Sets','Complete','Par history','Setting','Value'];
+const COLS=['Record','Timestamp','Date','Time','Day','Drill #','Drill','Event','Event code','Par (s)','From par (s)','String time (s)','Ran to par','Match mode','Details','Note','Streak','Reps good','Reps failed','Sets','Complete','Par history','Setting','Value','Program','R&R drill','Step','Session','Extra','Reps left'];
+const rrState=()=>JSON.stringify({...S.rr,cur:S.rr.cur});
+const chunks=(str,n)=>{const o=[];for(let i=0;i<str.length;i+=n)o.push(str.slice(i,i+n));return o.length?o:['']};
+const extraOf=e=>{const o={};['plan','rot','done','of','auto','lbl','mode','st','dur','cnt','left','blk'].forEach(k=>{if(e[k]!=null)o[k]=e[k]});return Object.keys(o).length?JSON.stringify(o):''};
 const crow=o=>COLS.map(c=>csvQ(o[c])).join(',');
 const hasData=t=>t.par!=null||t.ok||t.bad||t.sets||t.done||(t.note||'').trim()||(t.hist||[]).length;
 function toCSV(withState){
   const rows=[COLS.join(',')];
   if(withState){
-    rows.push(crow({Record:'setting',Setting:'format',Value:'dryfire-backup-1'}),crow({Record:'setting',Setting:'step',Value:S.step}),crow({Record:'setting',Setting:'day',Value:S.day}));
+    rows.push(crow({Record:'setting',Setting:'format',Value:'dryfire-backup-1'}),crow({Record:'setting',Setting:'step',Value:S.step}),crow({Record:'setting',Setting:'day',Value:S.day}),crow({Record:'setting',Setting:'prog',Value:S.prog}),...chunks(rrState(),30000).map((c,j)=>crow({Record:'setting',Setting:'rr'+j,Value:c})));
     DAYS.forEach(d=>{if(S.done[d.day])rows.push(crow({Record:'day',Day:d.day,Complete:'yes'}))});
     Object.keys(S.dr).forEach(k=>{const[day,i]=k.split('-').map(Number);if(!dayOf(day)||!(i>=0))return;const t=dr(day,i);if(!hasData(t))return;
-      rows.push(crow({Record:'drill',Day:day,'Drill #':i+1,Drill:drName(day,i),'Par (s)':t.par??'',Streak:t.streak,'Reps good':t.ok,'Reps failed':t.bad,Sets:t.sets,Complete:t.done?'yes':'no','Par history':t.hist.join(' '),Note:t.note}))});
+      rows.push(crow({Record:'drill',Day:day,'Drill #':i+1,Drill:drName(day,i),'Par (s)':t.par??'',Streak:t.streak,'Reps good':t.ok,'Reps failed':t.bad,Sets:t.sets,Complete:t.done?'yes':'no','Par history':t.hist.join(' '),Note:t.note,'Reps left':t.left+(t.await?'*':'')}))});
   }
-  S.log.forEach(e=>rows.push(crow({Record:'log',Timestamp:new Date(e.ts).toISOString(),Date:fDate(e.ts),Time:fTime(e.ts),Day:e.day??'','Drill #':e.i>=0?e.i+1:'',Drill:e.i>=0?drName(e.day,e.i):'',Event:EV[e.ty]||e.ty,'Event code':e.ty,'Par (s)':e.par??'','From par (s)':e.from??'','String time (s)':e.tm!=null?f2(e.tm):'','Ran to par':e.ty==='set'?(e.atPar?'yes':'no'):'','Match mode':e.match?'yes':'',Details:describe(e),Note:e.ty==='note'?(e.tx||''):''})));
+  S.log.forEach(e=>rows.push(crow({Record:'log',Timestamp:new Date(e.ts).toISOString(),Date:fDate(e.ts),Time:fTime(e.ts),Day:e.day??'','Drill #':e.i>=0?e.i+1:'',Drill:e.i>=0?drName(e.day,e.i):e.prog===2&&e.n?RRD(e.n).name:'',Event:EV[e.ty]||e.ty,'Event code':e.ty,'Par (s)':e.par??'','From par (s)':e.from??'','String time (s)':e.tm!=null?f2(e.tm):'','Ran to par':e.ty==='set'?(e.atPar?'yes':'no'):'','Match mode':e.match?'yes':'',Details:describe(e),Note:e.ty==='note'?(e.tx||''):'',Program:e.prog===2?'R&R':'Competence','R&R drill':e.prog===2&&e.n?e.n:'',Step:e.prog===2&&e.k!=null?e.k+1:'',Session:e.prog===2&&e.sid?e.sid:'',Extra:extraOf(e)})));
   return '﻿'+rows.join('\r\n');
 }
-function toJSON(){return JSON.stringify({format:'dryfire-backup-1',exported:new Date().toISOString(),day:S.day,step:S.step,done:S.done,dr:Object.fromEntries(Object.entries(S.dr).map(([k,v])=>[k,{...v,undo:[]}])),log:S.log},null,1)}
+function toJSON(){return JSON.stringify({format:'dryfire-backup-1',exported:new Date().toISOString(),day:S.day,step:S.step,done:S.done,dr:Object.fromEntries(Object.entries(S.dr).map(([k,v])=>[k,{...v,undo:[]}])),log:S.log,prog:S.prog,rr:S.rr},null,1)}
 function parseCSV(text){
   text=text.replace(/^﻿/,'');const out=[];let row=[],f='',q=false;
   for(let i=0;i<text.length;i++){const c=text[i];
@@ -516,7 +891,14 @@ function rowToLog(r,n){
   let ty=(r['Event code']||'').trim();const det=r.Details||'';
   if(!EV[ty]){const ev=(r.Event||'').trim();ty=EV[ev]?ev:LABEL[ev]||(ev==='Rep logged'?(/^(Successful|Clean)/.test(det)?'ok':'bad'):'')}
   if(!ty)return null;
+  if((r.Program||'').trim()==='R&R'){const e={ts:Date.parse(r.Timestamp)||looseTime(r.Date,r.Time)||Date.now(),day:null,i:-1,ty,prog:2};
+    const n=parseInt(r['R&R drill']);if(n)e.n=n;const k=parseInt(r.Step);if(k)e.k=k-1;const sid=parseInt(r.Session);if(sid)e.sid=sid;
+    const par=num(r['Par (s)']);if(par!=null)e.par=par;const tm=num(r['String time (s)']);if(tm!=null)e.tm=tm;
+    if(ty==='set')e.atPar=r['Ran to par']==='yes';if(ty==='note')e.tx=r.Note||'';
+    try{if(r.Extra)Object.assign(e,JSON.parse(r.Extra))}catch(x){}
+    return e}
   const day=parseInt(r.Day)||null;let i=parseInt(r['Drill #'])-1;
+  if(ty==='clock'){const e={ts:Date.parse(r.Timestamp)||looseTime(r.Date,r.Time)||Date.now(),day,i:-1,ty,tm:num(r['String time (s)'])};try{if(r.Extra)Object.assign(e,JSON.parse(r.Extra))}catch(x){}return e}
   if(!(i>=0)&&day&&r.Drill){i=dayOf(day).drills.findIndex(x=>x.name===r.Drill.trim())}
   if(!(i>=0))i=-1;
   const ts=Date.parse(r.Timestamp)||looseTime(r.Date,r.Time)||Date.now();
@@ -528,6 +910,7 @@ function rowToLog(r,n){
   if(ty==='pardrop'){const m=/from ([\d.]+) to ([\d.]+)/.exec(det);e.from=num(r['From par (s)'])??(m?+m[1]:null);if(e.par==null&&m)e.par=+m[2]}
   if(ty==='note')e.tx=r.Note!==undefined&&r.Record?r.Note:det.replace(/^Note saved: /,'').replace(/^\(cleared\)$/,'');
   if(ty==='dayDone'&&/both drills/.test(det))e.auto=true;
+  try{if(r.Extra)Object.assign(e,JSON.parse(r.Extra))}catch(x){}
   return e;
 }
 function replay(log){
@@ -536,31 +919,34 @@ function replay(log){
     if(!e.day)return;
     if(e.ty==='dayDone'||e.ty==='dayOpen'){done[e.day]=e.ty==='dayDone';return}
     if(!(e.i>=0))return;const k=e.day+'-'+e.i;
-    const t=dr2[k]||(dr2[k]={par:null,streak:0,ok:0,bad:0,hist:[],undo:[],sets:0,done:false,note:''}),s=stk[k]||(stk[k]=[]);
-    const snap=()=>s.push(JSON.stringify({par:t.par,streak:t.streak,ok:t.ok,bad:t.bad,hist:t.hist}));
+    const t=dr2[k]||(dr2[k]={par:null,streak:0,ok:0,bad:0,hist:[],undo:[],sets:0,done:false,note:'',left:10,await:false}),s=stk[k]||(stk[k]=[]);
+    const snap=()=>s.push(JSON.stringify({par:t.par,streak:t.streak,ok:t.ok,bad:t.bad,hist:t.hist,left:t.left,await:t.await}));
     switch(e.ty){
+      case'blkreset':snap();t.left=10;t.await=false;break;
       case'parset':snap();t.par=e.par;t.streak=0;t.hist=t.hist.concat(e.par);break;
-      case'ok':snap();t.ok++;if(!e.match)t.streak++;break;
+      case'ok':snap();t.ok++;if(e.blk){t.left=10;t.await=false}else if(!e.match)t.streak++;break;
       case'pardrop':t.par=e.par;t.streak=0;t.hist=t.hist.concat(e.par);break;
-      case'bad':snap();t.bad++;t.streak=0;break;
+      case'bad':snap();t.bad++;t.streak=0;if(e.blk){t.left=10;t.await=false}break;
       case'undo':{const u=s.pop();if(u)Object.assign(t,JSON.parse(u));break}
-      case'set':t.sets++;break;
+      case'set':t.sets++;if(e.cnt){t.left=e.left??Math.max(0,t.left-1);if(t.left===0)t.await=true}break;
       case'dDone':t.done=true;break;case'dOpen':t.done=false;break;
       case'note':t.note=e.tx||'';break}
   });
   return{dr:dr2,done};
 }
-function fromCSV(text){
-  const R=parseCSV(text);if(!R.length)throw new Error('empty');
-  const log=[],out={day:1,step:0.1,done:{},dr:{},log};let hasState=false;
+function fromCSV(text){const R=parseCSV(text);if(!R.length)throw new Error('empty');return fromRows(R,false)}
+function fromRows(R,stateSheet){
+  const log=[],out={day:1,step:0.1,done:{},dr:{},log,prog:1,rr:null};let hasState=!!stateSheet;const rrc=[];
   R.forEach((r,n)=>{
     const rec=(r.Record||'log').trim();
-    if(rec==='setting'){if(r.Setting==='step')out.step=num(r.Value)===0.2?0.2:0.1;if(r.Setting==='day'){const d=parseInt(r.Value);if(d>=1&&d<=28)out.day=d}}
+    if(rec==='setting'){if(r.Setting==='step')out.step=num(r.Value)===0.2?0.2:0.1;if(r.Setting==='day'){const d=parseInt(r.Value);if(d>=1&&d<=28)out.day=d}
+      if(r.Setting==='prog')out.prog=parseInt(r.Value)===2?2:1;const m=/^rr(\d+)$/.exec(r.Setting||'');if(m)rrc[+m[1]]=String(r.Value)}
     else if(rec==='day'){hasState=true;const d=parseInt(r.Day);if(d)out.done[d]=r.Complete!=='no'}
     else if(rec==='drill'){hasState=true;const d=parseInt(r.Day),i=parseInt(r['Drill #'])-1;if(!(d>=1&&d<=28&&i>=0&&i<=1))return;
-      out.dr[d+'-'+i]={par:num(r['Par (s)']),streak:parseInt(r.Streak)||0,ok:parseInt(r['Reps good'])||0,bad:parseInt(r['Reps failed'])||0,sets:parseInt(r.Sets)||0,done:r.Complete==='yes',hist:(r['Par history']||'').split(/\s+/).map(num).filter(x=>x!=null),note:r.Note||'',undo:[]}}
+      out.dr[d+'-'+i]={par:num(r['Par (s)']),streak:parseInt(r.Streak)||0,ok:parseInt(r['Reps good'])||0,bad:parseInt(r['Reps failed'])||0,sets:parseInt(r.Sets)||0,done:r.Complete==='yes',hist:(r['Par history']||'').split(/[^\d.]+/).map(num).filter(x=>x!=null),note:r.Note||'',undo:[],left:r['Reps left']!==undefined&&r['Reps left']!==''?parseInt(r['Reps left']):10,await:/\*/.test(r['Reps left']||'')}}
     else{const e=rowToLog(r,n);if(e)log.push(e)}
   });
+  if(rrc.length){try{out.rr=JSON.parse(rrc.join(''));hasState=true}catch(e){}}
   if(!log.length&&!hasState)throw new Error('nothing');
   log.sort((a,b)=>a.ts-b.ts);
   if(!hasState){const r=replay(log);out.dr=r.dr;out.done=r.done;out.rebuilt=true}
@@ -568,33 +954,36 @@ function fromCSV(text){
 }
 function fromJSON(text){
   const v=JSON.parse(text.replace(/^﻿/,''));if(!v||typeof v!=='object'||(!v.dr&&!v.log))throw new Error('bad');
-  const out={day:parseInt(v.day)||1,step:v.step===0.2?0.2:0.1,done:v.done||{},dr:v.dr||{},log:Array.isArray(v.log)?v.log:[]};
+  const out={day:parseInt(v.day)||1,step:v.step===0.2?0.2:0.1,done:v.done||{},dr:v.dr||{},log:Array.isArray(v.log)?v.log:[],prog:v.prog===2?2:1,rr:v.rr&&typeof v.rr==='object'?v.rr:null};
   Object.values(out.dr).forEach(t=>{t.undo=[]});return out;
 }
 function readBackup(text){const s=text.trim();if(!s)throw new Error('empty');return s[0]==='{'||s.startsWith('﻿{')?fromJSON(s):fromCSV(s)}
 let pending=null;
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 function preview(text,src){
-  try{pending=readBackup(text)}catch(e){pending=null;$('rSum').textContent='That '+(src||'text')+' is not a Dry Fire backup. Use a .json or .csv file saved from this app.';$('bApply').hidden=true;return}
+  try{pending=readBackup(text)}catch(e){pending=null;$('rSum').textContent='That '+(src||'text')+' is not a Dry Fire backup. Use a .xlsx, .csv or .json file saved from this app.';$('bApply').hidden=true;return}
+  showPending(src);
+}
+function showPending(src){
   const P=pending,drills=Object.values(P.dr).filter(hasData).length,days=Object.values(P.done).filter(Boolean).length,last=P.log.length?Math.max(...P.log.map(e=>e.ts)):0,notes=Object.values(P.dr).filter(t=>(t.note||'').trim()).length;
-  $('rSum').textContent='Backup found'+(src?' in '+src:'')+': '+pl(P.log.length,'log entry','log entries')+', '+pl(drills,'drill','drills')+' with data, '+notes+' with notes, '+pl(days,'day','days')+' complete'+(last?', last activity '+fDate(last)+' '+fTime(last):'')+'. '+(P.rebuilt?'Pars, reps, sets, notes and completions will be rebuilt from the log. ':'')+'Restoring replaces what is in this browser now.';
+  $('rSum').textContent='Backup found'+(src?' in '+src:'')+': '+pl(P.log.length,'log entry','log entries')+', '+pl(drills,'drill','drills')+' with data, '+notes+' with notes, '+pl(days,'day','days')+' complete'+(last?', last activity '+fDate(last)+' '+fTime(last):'')+(P.rr&&P.rr.sessions?', '+pl(P.rr.sessions.length,'R&R session','R&R sessions')+' and '+pl(Object.keys(P.rr.base||{}).length,'baseline','baselines'):'')+'. '+(P.rebuilt?'Pars, reps, sets, notes and completions will be rebuilt from the log. ':'')+'Restoring replaces what is in this browser now.';
   $('bApply').hidden=false;
 }
 function openRestore(){$('restoreBox').hidden=false;$('rSum').textContent='';$('bApply').hidden=true;pending=null;$('restoreTxt').value='';msg('')}
 
 /* save a file: Claude viewer capability, then folder picker (computers), then share sheet (Save to Files on iPhone, Files or Drive on Android), then plain download */
-function saveFile(name,text,type,out){
+function saveFile(name,text,type,out,dest){
   const done=t=>{out.textContent=t};
   if(window.claude&&window.claude.use){
     window.claude.use('downloads').then(c=>{if(!c)throw 0;return c.save({filename:name,data:text}).then(()=>done('Saved '+name+'.'),()=>done('Save was cancelled.'))}).catch(()=>plain(name,text,type,done));return}
   if(window.showSaveFilePicker){
     const ext=name.split('.').pop();
     window.showSaveFilePicker({suggestedName:name,types:[{description:ext.toUpperCase()+' file',accept:{[type]:['.'+ext]}}]})
-      .then(h=>h.createWritable().then(w=>w.write(new Blob([text],{type})).then(()=>w.close())).then(()=>done('Saved '+name+' to the folder you picked.')))
+      .then(h=>h.createWritable().then(w=>w.write(new Blob([text],{type})).then(()=>w.close())).then(()=>done('Saved '+name+' to the folder you picked.'+(dest?' Upload it to Google Drive and open it with Google Sheets.':''))))
       .catch(e=>{if(e&&e.name==='AbortError')done('Save was cancelled.');else plain(name,text,type,done)});return}
   let file=null;try{file=new File([text],name,{type})}catch(e){}
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
-    navigator.share({files:[file],title:name}).then(()=>done('Choose "Save to Files" (iPhone) or Files or Drive (Android) to pick the folder. Saved or sent: '+name+'.'),e=>{if(e&&e.name==='AbortError')done('Save was cancelled.');else plain(name,text,type,done)});return}
+    navigator.share({files:[file],title:name}).then(()=>done(dest?'Sent '+name+'. Pick Google Sheets, Drive or Save to Files in the share menu, then open it in Google Sheets.':'Choose "Save to Files" (iPhone) or Files or Drive (Android) to pick the folder. Saved or sent: '+name+'.'),e=>{if(e&&e.name==='AbortError')done('Save was cancelled.');else plain(name,text,type,done)});return}
   plain(name,text,type,done);
 }
 function plain(name,text,type,done){try{const b=new Blob([text],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);done('Downloading '+name+' to your Downloads folder.')}catch(e){done('Saving files is blocked here. Use Copy backup text instead.')}}
@@ -604,16 +993,73 @@ $('bDlJson').onclick=()=>saveFile(fname('json'),toJSON(),'application/json',$('b
 $('bCopy').onclick=()=>copyText(toJSON(),$('bMsg'));
 $('bRestore').onclick=openRestore;
 $('rPick').onclick=()=>{$('rFile').value='';$('rFile').click()};
-$('rFile').onchange=()=>{const f=$('rFile').files[0];if(!f)return;const r=new FileReader();r.onload=()=>preview(String(r.result),f.name);r.onerror=()=>{$('rSum').textContent='Could not read '+f.name+'.'};r.readAsText(f)};
+$('rFile').onchange=()=>{const f=$('rFile').files[0];if(!f)return;const r=new FileReader(),isX=/\.xlsx$/i.test(f.name)||f.type===XMIME;
+  r.onload=()=>{if(isX){try{pending=fromXLSX(new Uint8Array(r.result));showPending(f.name)}catch(e){pending=null;$('rSum').textContent=window.XLSX?'That spreadsheet is not a Dry Fire backup. Use an .xlsx saved from this app.':'Spreadsheet tools are still loading. Try again in a moment.';$('bApply').hidden=true}}else preview(String(r.result),f.name)};
+  r.onerror=()=>{$('rSum').textContent='Could not read '+f.name+'.'};if(isX)r.readAsArrayBuffer(f);else r.readAsText(f)};
 $('restoreTxt').addEventListener('input',()=>{const v=$('restoreTxt').value;if(v.trim())preview(v,'');else{$('rSum').textContent='';$('bApply').hidden=true}});
 $('bCancel').onclick=()=>{$('restoreBox').hidden=true;pending=null};
-$('bApply').onclick=()=>{if(!pending)return;const P=pending;S={day:P.day,step:P.step,done:P.done,dr:P.dr,log:P.log};save();render();$('restoreBox').hidden=true;pending=null;msg('Backup restored. Everything is back as it was when the backup was saved.')};
+$('bApply').onclick=()=>{if(!pending)return;const P=pending;S={day:P.day,step:P.step,done:P.done,dr:P.dr,log:P.log,prog:P.prog||1,rr:{...rrNew(),...(P.rr||{})}};save();render();$('restoreBox').hidden=true;pending=null;msg('Backup restored. Everything is back as it was when the backup was saved.')};
 $('bReset').onclick=()=>{$('resetBox').hidden=false};
 $('bResetNo').onclick=()=>{$('resetBox').hidden=true};
-$('bResetYes').onclick=()=>{S={day:1,done:{},step:S.step,dr:{},log:[]};save();render();$('resetBox').hidden=true;msg('All progress erased.')};
+$('bResetYes').onclick=()=>{S={day:1,done:{},step:S.step,dr:{},log:[],prog:S.prog,rr:rrNew()};save();render();$('resetBox').hidden=true;msg('All progress erased.')};
+
+/* Google Sheets ready workbook (.xlsx): Activity log, Drills, Days tabs, plus a hidden app-settings tab used for restore */
+try{const sx=document.createElement('script');sx.src='xlsx.mini.min.js';sx.async=true;document.head.appendChild(sx)}catch(e){}
+const XMIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const yn=b=>b?'yes':'no';
+function drillBest(day,i){const s=S.log.filter(e=>e.day===day&&e.i===i&&e.ty==='set'&&!e.atPar&&e.tm!=null).map(e=>e.tm);return s.length?Math.min(...s):''}
+function sheetOf(X,rows,widths){const ws=X.utils.aoa_to_sheet(rows,{cellDates:true,dateNF:'yyyy-mm-dd h:mm AM/PM'});ws['!cols']=widths.map(w=>({wch:w}));if(rows.length>1)ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:rows[0].length-1}})};return ws}
+function toXLSX(){
+  const X=window.XLSX;if(!X)throw new Error('lib');
+  const nOrB=v=>v==null||v===''?'':v;
+  const log=[['Date & time','Program','Day','Week','Mode','Drill #','Drill','Event','Details','Par (s)','From par (s)','String time (s)','Ran to par','Match mode','Note','R&R drill','Step','Session','Event code','Extra','Timestamp']];
+  S.log.forEach(e=>{const d=e.day?dayOf(e.day):null,r2=e.prog===2;log.push([new Date(e.ts),r2?'R&R':'Competence',e.day||'',d?W[d.wi].title:'',d?W[d.wi].mode:'',e.i>=0?e.i+1:'',e.i>=0?drName(e.day,e.i):r2&&e.n?RRD(e.n).name:'',EV[e.ty]||e.ty,describe(e),nOrB(e.par),nOrB(e.from),e.tm!=null?Math.round(e.tm*100)/100:'',e.ty==='set'?yn(e.atPar):'',e.ty==='ok'||e.ty==='bad'?yn(e.match):'',e.ty==='note'?(e.tx||''):'',r2&&e.n?e.n:'',r2&&e.k!=null?e.k+1:'',r2&&e.sid?e.sid:'',e.ty,extraOf(e),new Date(e.ts).toISOString()])});
+  const rs=[['Session date','Plan','Rotation','Session status','Drill #','Drill','Group','In rotation','Done','Clean reps','Missed reps','Sets timed','Best string (s)','Baseline now (s)','Notes']];
+  S.rr.sessions.forEach(ss=>{const ns=ss.list.concat(Object.keys(ss.d).map(Number).filter(n=>!ss.list.includes(n)));ns.forEach(n=>{const x=ss.d[n]?rrSd(ss,n):null,t=x?rrRepTotals(x):[0,0],bs=S.log.filter(e=>e.prog===2&&e.sid===ss.id&&e.n===n&&e.ty==='set'&&!e.atPar).map(e=>e.tm);rs.push([new Date(ss.ts),ss.plan==='accel'?'Accelerated':'Standard',ss.rot?(ss.rot==='A'?'15-27':'28-38'):'All',ss.end?'Finished':'In progress',n,RRD(n).name,RRG(n).name,yn(ss.list.includes(n)),yn(x&&x.done),t[0],t[1],x?x.sets:0,bs.length?Math.min(...bs):'',nOrB(rrBase(n)),x?x.note:''])})});
+  const rb=[['Drill #','Drill','Group','Recorded','Baseline (s)']];
+  Object.keys(S.rr.base).map(Number).sort((a,b)=>a-b).forEach(n=>rrBaseList(n).forEach(e=>rb.push([n,RRD(n).name,RRG(n).name,new Date(e.ts),e.v])));
+  const drills=[['Day','Week','Mode','Drill #','Drill','Complete','Current par (s)','Starting par (s)','Par drops','Par history','Streak','Reps good','Reps failed','Sets timed','Best string (s)','Notes','Demo video','Reps left']];
+  const days=[['Day','Week','Mode','Focus','Drill 1','Drill 1 complete','Drill 2','Drill 2 complete','Day complete','Dates trained','Sets timed','Reps logged','Demo video']];
+  DAYS.forEach(d=>{const w=W[d.wi],m=isMatch(d);
+    d.drills.forEach((x,i)=>{const t=dr(d.day,i),drops=S.log.filter(e=>e.day===d.day&&e.i===i&&e.ty==='pardrop').length;
+      drills.push([d.day,w.title,w.mode,i+1,x.name,yn(t.done),m?'':nOrB(t.par),m?'':nOrB(t.hist[0]),m?'':drops,t.hist.map(f2).join(' > '),m?'':t.streak,t.ok,t.bad,t.sets,drillBest(d.day,i),t.note,d.video,t.left+(t.await?'*':'')])});
+    const E=S.log.filter(e=>e.day===d.day&&e.ty!=='open');
+    days.push([d.day,w.title,w.mode,w.focus||'',d.drills[0].name,yn(dr(d.day,0).done),d.drills[1].name,yn(dr(d.day,1).done),yn(S.done[d.day]),[...new Set(E.map(e=>fDate(e.ts)))].join('; '),E.filter(e=>e.ty==='set').length,E.filter(e=>e.ty==='ok'||e.ty==='bad').length,d.video])});
+  const app=[['Setting','Value'],['format','dryfire-backup-1'],['step',S.step],['day',S.day],['prog',S.prog],['exported',new Date().toISOString()],...chunks(rrState(),30000).map((c,j)=>['rr'+j,c])];
+  const wb=X.utils.book_new();
+  X.utils.book_append_sheet(wb,sheetOf(X,log,[20,12,6,9,12,8,22,18,48,8,10,12,10,10,30,9,6,14,10,16,26]),'Activity log');
+  X.utils.book_append_sheet(wb,sheetOf(X,drills,[6,9,12,8,24,10,14,14,10,22,8,10,11,10,14,40,40]),'Drills');
+  X.utils.book_append_sheet(wb,sheetOf(X,days,[6,9,12,16,24,15,24,15,13,24,10,12,40]),'Days');
+  X.utils.book_append_sheet(wb,sheetOf(X,rs,[20,12,9,12,8,26,22,11,8,10,11,10,14,15,40]),'R&R sessions');
+  X.utils.book_append_sheet(wb,sheetOf(X,rb,[8,26,22,20,12]),'R&R baselines');
+  X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(app),'App settings');
+  wb.Workbook={Sheets:[{},{},{},{},{},{Hidden:1}]};
+  return new Uint8Array(X.write(wb,{bookType:'xlsx',type:'array',compression:true}));
+}
+function fromXLSX(buf){
+  const X=window.XLSX;if(!X)throw new Error('lib');
+  const wb=X.read(buf,{type:'array',cellDates:true}),get=n=>wb.Sheets[n]?X.utils.sheet_to_json(wb.Sheets[n],{raw:true,defval:''}):null;
+  const L=get('Activity log'),D=get('Drills'),Y=get('Days'),A=get('App settings');
+  if(!L&&!D&&!Y)throw new Error('not ours');
+  const R=[];const str=v=>v instanceof Date?v.toISOString():String(v??'');
+  (A||[]).forEach(r=>R.push({Record:'setting',Setting:str(r.Setting),Value:str(r.Value)}));
+  (Y||[]).forEach(r=>{if(str(r['Day complete']).toLowerCase()==='yes')R.push({Record:'day',Day:str(r.Day),Complete:'yes'})});
+  (D||[]).forEach(r=>{const has=['Current par (s)','Reps good','Reps failed','Sets timed','Notes','Par history'].some(k=>str(r[k])!==''&&str(r[k])!=='0')||!['','10'].includes(str(r['Reps left']))||['x'].some(k=>str(r[k])!==''&&str(r[k])!=='0')||str(r.Complete).toLowerCase()==='yes';if(!has)return;
+    R.push({Record:'drill',Day:str(r.Day),'Drill #':str(r['Drill #']),Drill:str(r.Drill),'Par (s)':str(r['Current par (s)']),Streak:str(r.Streak),'Reps good':str(r['Reps good']),'Reps failed':str(r['Reps failed']),Sets:str(r['Sets timed']),Complete:str(r.Complete).toLowerCase(),'Par history':str(r['Par history']),Note:str(r.Notes),'Reps left':str(r['Reps left'])})});
+  (L||[]).forEach(r=>{const dtv=r['Date & time'];R.push({Record:'log',Program:str(r.Program),'R&R drill':str(r['R&R drill']),Step:str(r.Step),Session:str(r.Session),Extra:str(r.Extra),Timestamp:str(r.Timestamp)||(dtv instanceof Date?dtv.toISOString():''),Day:str(r.Day),'Drill #':str(r['Drill #']),Drill:str(r.Drill),Event:str(r.Event),'Event code':str(r['Event code']),'Par (s)':str(r['Par (s)']),'From par (s)':str(r['From par (s)']),'String time (s)':str(r['String time (s)']),'Ran to par':str(r['Ran to par']),'Match mode':str(r['Match mode']),Details:str(r.Details),Note:str(r.Note)})});
+  return fromRows(R,!!(D||Y));
+}
+function saveSheets(out){
+  let data;try{data=toXLSX()}catch(e){out.textContent=window.XLSX?'Could not build the spreadsheet.':'Spreadsheet tools are still loading. Try again in a moment.';return}
+  saveFile('dryfire-sheets-'+stamp()+'.xlsx',data,XMIME,out,'Google Sheets');
+}
+$('bDlXlsx').onclick=()=>saveSheets($('bMsg'));
+$('logXlsx').onclick=()=>saveSheets($('logMsg'));
+
 $('freshRestore').onclick=()=>{openRestore();$('rFile').value='';$('rFile').click();$('restoreBox').scrollIntoView({block:'center'})};
 
-const h=(location.hash.match(/^#day-(\d+)$/)||[])[1];if(h&&+h>=1&&+h<=28)S.day=+h;
+const h=(location.hash.match(/^#day-(\d+)$/)||[])[1];if(h&&+h>=1&&+h<=28){S.day=+h;S.prog=1}
+const hr=(location.hash.match(/^#rr-(\d+)$/)||[])[1];if(hr&&+hr>=1&&+hr<=38){S.rr.view=+hr;S.prog=2}
 window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#day-(\d+)$/);if(m&&+m[1]>=1&&+m[1]<=28&&+m[1]!==S.day){S.day=+m[1];save();render()}});
 render();
 if(location.hash==='#log')$('logD').open=true;
