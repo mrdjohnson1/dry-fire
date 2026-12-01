@@ -210,7 +210,7 @@ button.sm{min-height:40px;padding:6px 12px}
       <label class="chk"><input type="checkbox" id="tLoop">Auto repeat</label>
       <label class="chk"><input type="checkbox" id="tVoice" checked>Voice commands</label>
     </div>
-    <label>First rep of a drill: "Make ready" and the setup countdown. Each rep: "Are you ready?", "Standby", random delay, start beep. At par: double beep, then "Make ready for your next string!" Space bar starts and stops. Stopping after the beep ends the string early.</label>
+    <label>First rep of every run, drill or manual: "Make ready" and the setup countdown. Each rep: "Are you ready?", "Standby", random delay, start beep. At par: double beep, then "Make ready for your next string!" Space bar starts and stops. Stopping after the beep ends the string early.</label>
   </div>
   <div class="grid" id="rrPanel" hidden>
     <div class="stat"><h2 id="rrState">No session running</h2><span id="rrCount"></span></div>
@@ -509,6 +509,16 @@ function drillStats(day,i){
   const best=sets.length?Math.min(...sets.filter(s=>!s.atPar).map(s=>s.tm).concat(Infinity)):Infinity;
   return{t,sets,ok:E.filter(e=>e.ty==='ok').length,bad:E.filter(e=>e.ty==='bad').length,drops:E.filter(e=>e.ty==='pardrop').length,first:pars[0]??t.par,best}
 }
+const fTs=ts=>fDate(ts)+' '+dt(ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',second:'2-digit'});
+const hms=ms=>{const t=Math.max(0,Math.round(ms/1000)),z=n=>String(n).padStart(2,'0');return z(Math.floor(t/3600))+':'+z(Math.floor(t%3600/60))+':'+z(t%60)};
+function dayTimes(day){
+  const L=S.log.filter(e=>e.day===day&&e.prog!==2),sets=L.filter(e=>e.ty==='set'&&e.i>=0);
+  const first=sets.length?Math.min(...sets.map(e=>e.ts)):null;
+  const dr=[0,1].map(i=>{const sI=sets.filter(e=>e.i===i),dn=L.filter(e=>e.i===i&&e.ty==='dDone');return{first:sI.length?Math.min(...sI.map(e=>e.ts)):null,done:dr0(day,i)&&dn.length?Math.max(...dn.map(e=>e.ts)):null}});
+  const dd=L.filter(e=>e.ty==='dayDone'),dayDone=S.done[day]&&dd.length?Math.max(...dd.map(e=>e.ts)):null;
+  return{first,dr,dayDone,total:first!=null&&dayDone!=null&&dayDone>=first?dayDone-first:null};
+}
+const dr0=(day,i)=>dr(day,i).done;
 function buildReport(){
   if(S.prog===2){$('repTxt').value=buildRRReport(repFmt);syncRep();document.querySelectorAll('[data-fmt]').forEach(b=>b.classList.toggle('on',b.dataset.fmt===repFmt));const s=rrLast();$('repHead').textContent=s?'Session report, '+fDate(s.ts):'Session report';return}
   const d=dayOf(S.day),w=W[d.wi],m=isMatch(d),E=S.log.filter(e=>e.day===d.day&&e.ty!=='open');
@@ -516,16 +526,19 @@ function buildReport(){
   const st=[0,1].map(i=>drillStats(d.day,i));
   let out;
   if(repFmt==='text'){
-    out=['Dry Fire Day '+d.day+' report ('+w.title+', '+w.mode+')','Trained: '+(dates.join(', ')||'no activity logged yet')];
+    const tm=dayTimes(d.day);
+    out=['Dry Fire Day '+d.day+' report ('+w.title+', '+w.mode+')','Trained: '+(dates.join(', ')||'no activity logged yet'),'First rep: '+(tm.first!=null?fTs(tm.first):'no timed rep yet')];
     d.drills.forEach((x,i)=>{const s=st[i];let l=(i+1)+') '+x.name+': '+(s.t.done?'complete':'not complete')+'.';
       if(!m&&s.t.par!=null)l+=' Par '+(s.first!=null&&s.first!==s.t.par?f2(s.first)+' > ':'')+f2(s.t.par)+' s.';
       l+=' '+s.sets.length+(s.sets.length===1?' set':' sets')+(s.best<Infinity?' (best '+f2(s.best)+' s)':'')+'.';
       l+=m?' Reps '+s.ok+' clean, '+s.bad+' make-up.':' Reps '+s.ok+' good, '+s.bad+' failed.';
+      if(tm.dr[i].done!=null)l+=' Drill complete '+fTs(tm.dr[i].done)+'.';
       out.push(l);if(s.t.note.trim())out.push('Note: '+s.t.note.trim().replace(/\s+/g,' '))});
-    out.push('Day '+d.day+': '+(S.done[d.day]?'complete':'not complete')+'.','Demo: '+d.video);
+    out.push('Day '+d.day+': '+(tm.dayDone!=null?'complete '+fTs(tm.dayDone)+'.'+(tm.total!=null?' Total time '+hms(tm.total)+'.':''):S.done[d.day]?'complete.':'not complete.'),'Demo: '+d.video);
   }else{
-    out=['Subject: Dry Fire Program Day '+d.day+' report','','Dry Fire Program: Competence','Day '+d.day+', '+w.title+(w.focus?': '+w.focus:'')+' ('+w.mode+')','Dates trained: '+(dates.join(', ')||'No activity logged yet'),'Day status: '+(S.done[d.day]?'Complete':'Not complete'),'Demo video: '+d.video];
-    d.drills.forEach((x,i)=>{const s=st[i];out.push('','DRILL '+(i+1)+': '+x.name,'Status: '+(s.t.done?'Complete':'Not complete'),'Setup: '+(x.setup||''),'Start: '+(x.start||''),'Procedure: '+(x.procedure||''));
+    const tm=dayTimes(d.day);
+    out=['Subject: Dry Fire Program Day '+d.day+' report','','Dry Fire Program: Competence','Day '+d.day+', '+w.title+(w.focus?': '+w.focus:'')+' ('+w.mode+')','Dates trained: '+(dates.join(', ')||'No activity logged yet'),'First rep of the day: '+(tm.first!=null?fTs(tm.first):'No timed rep yet'),'Day complete: '+(tm.dayDone!=null?fTs(tm.dayDone):'Not yet'),'Total time (first rep to day complete): '+(tm.total!=null?hms(tm.total):'Not available until the day is complete'),'Day status: '+(S.done[d.day]?'Complete':'Not complete'),'Demo video: '+d.video];
+    d.drills.forEach((x,i)=>{const s=st[i];out.push('','DRILL '+(i+1)+': '+x.name,'Status: '+(s.t.done?'Complete':'Not complete'),'First rep: '+(tm.dr[i].first!=null?fTs(tm.dr[i].first):'None timed'),'Drill complete: '+(tm.dr[i].done!=null?fTs(tm.dr[i].done):'Not yet'),'Setup: '+(x.setup||''),'Start: '+(x.start||''),'Procedure: '+(x.procedure||''));
       if(m)out.push('Par: none (Match Mode)');else out.push('Par: '+(s.t.par==null?'not set':(s.first!=null&&s.first!==s.t.par?'started '+f2(s.first)+' s, now '+f2(s.t.par)+' s, dropped '+s.drops+(s.drops===1?' time':' times'):f2(s.t.par)+' s')));
       out.push('Sets (timer strings): '+s.sets.length);
       if(s.sets.length)out.push('String times: '+s.sets.map(z=>f2(z.tm)+(z.atPar?' (ran to par)':'')).join(', '));
@@ -718,20 +731,27 @@ $('rrReport').onclick=()=>$('dReport').onclick();
 
 /* R&R session report */
 function rrStats(s,n){const x=s.d[n];if(!x)return null;const E=S.log.filter(e=>e.sid===s.id&&e.n===n&&e.ty==='set'&&e.prog===2),best=E.filter(e=>!e.atPar).map(e=>e.tm);return{x:rrSd(s,n),tot:rrRepTotals(rrSd(s,n)),sets:E,best:best.length?Math.min(...best):null}}
+function rrTimes(s){
+  const L=S.log.filter(e=>e.prog===2&&e.sid===s.id),reps=L.filter(e=>e.n&&(e.ty==='set'||e.ty==='rrok'||e.ty==='rrmiss'));
+  const first=reps.length?Math.min(...reps.map(e=>e.ts)):null;
+  const drill=n=>{const r=reps.filter(e=>e.n===n),dn=L.filter(e=>e.n===n&&e.ty==='rrDone');return{first:r.length?Math.min(...r.map(e=>e.ts)):null,done:s.d[n]&&s.d[n].done&&dn.length?Math.max(...dn.map(e=>e.ts)):null}};
+  return{first,drill,end:s.end||null,total:first!=null&&s.end&&s.end>=first?s.end-first:null};
+}
 function buildRRReport(fmt){
-  const s=rrLast();if(!s)return 'No R&R sessions yet. Start a session to build a report.';
+  const s=rrLast();if(!s)return 'No R&R sessions yet. Start a session to build a report.';const tm=rrTimes(s);
   const planTxt=s.plan==='accel'?'Accelerated, all 38 drills':'Standard, drills 1-14 + '+(s.rot==='A'?'15-27':'28-38');
   const when=fDate(s.ts)+', '+fTime(s.ts)+(s.end?' to '+fTime(s.end):' (in progress)');
   const act=s.list.concat(Object.keys(s.d).map(Number).filter(n=>!s.list.includes(n))).filter(n=>{const t=rrStats(s,n);return t&&(t.x.done||t.tot[0]+t.tot[1]>0||t.x.sets||t.x.note.trim())});
   const done=s.list.filter(n=>s.d[n]&&s.d[n].done);const notDone=s.list.filter(n=>!(s.d[n]&&s.d[n].done));
   if(fmt==='text'){
-    const o=['Dry Fire R&R session ('+planTxt+')',when,'Drills done: '+done.length+' of '+s.list.length];
-    act.forEach(n=>{const t=rrStats(s,n),b=rrBase(n);o.push(n+') '+RRD(n).name+': '+(t.x.done?'done':'not done')+'.'+(b!=null?' Baseline '+f2(b)+' s.':'')+' '+t.tot[0]+' clean, '+t.tot[1]+' missed.'+(t.x.sets?' '+t.x.sets+(t.x.sets===1?' set':' sets')+(t.best!=null?' (best '+f2(t.best)+' s)':'')+'.':''));if(t.x.note.trim())o.push('Note: '+t.x.note.trim().replace(/\s+/g,' '))});
+    const o=['Dry Fire R&R session ('+planTxt+')',when,'First rep: '+(tm.first!=null?fTs(tm.first):'no rep yet'),'Drills done: '+done.length+' of '+s.list.length];
+    act.forEach(n=>{const t=rrStats(s,n),b=rrBase(n);o.push(n+') '+RRD(n).name+': '+(t.x.done?'done':'not done')+'.'+(b!=null?' Baseline '+f2(b)+' s.':'')+' '+t.tot[0]+' clean, '+t.tot[1]+' missed.'+(t.x.sets?' '+t.x.sets+(t.x.sets===1?' set':' sets')+(t.best!=null?' (best '+f2(t.best)+' s)':'')+'.':'')+(tm.drill(n).done!=null?' Drill complete '+fTs(tm.drill(n).done)+'.':''));if(t.x.note.trim())o.push('Note: '+t.x.note.trim().replace(/\s+/g,' '))});
     if(notDone.length)o.push('Not done: '+notDone.join(', '));
+    o.push('Session: '+(tm.end!=null?'complete '+fTs(tm.end)+'.'+(tm.total!=null?' Total time '+hms(tm.total)+'.':''):'in progress.'));
     return o.join('\n');
   }
-  const o=['Subject: Dry Fire R&R session report, '+fDate(s.ts),'','Refinement and Repetition dry fire session','Plan: '+planTxt,'When: '+when,'Drills done: '+done.length+' of '+s.list.length+(notDone.length?' (not done: '+notDone.join(', ')+')':'')];
-  act.forEach(n=>{const d=RRD(n),t=rrStats(s,n),b=rrBase(n);o.push('','DRILL '+n+': '+d.name,'Status: '+(t.x.done?'Done':'Not done'),'Baseline: '+(b==null?'not set':f2(b)+' s'));
+  const o=['Subject: Dry Fire R&R session report, '+fDate(s.ts),'','Refinement and Repetition dry fire session','Plan: '+planTxt,'When: '+when,'First rep of the session: '+(tm.first!=null?fTs(tm.first):'No rep yet'),'Session complete: '+(tm.end!=null?fTs(tm.end):'Not yet (tap Finish session)'),'Total time (first rep to session complete): '+(tm.total!=null?hms(tm.total):'Not available until the session is finished'),'Drills done: '+done.length+' of '+s.list.length+(notDone.length?' (not done: '+notDone.join(', ')+')':'')];
+  act.forEach(n=>{const d=RRD(n),t=rrStats(s,n),b=rrBase(n);const dt2=tm.drill(n);o.push('','DRILL '+n+': '+d.name,'Status: '+(t.x.done?'Done':'Not done'),'First rep: '+(dt2.first!=null?fTs(dt2.first):'None'),'Drill complete: '+(dt2.done!=null?fTs(dt2.done):'Not yet'),'Baseline: '+(b==null?'not set':f2(b)+' s'));
     d.L.forEach((st,k)=>{const r=t.x.reps[k];if(r[0]+r[1])o.push('  '+stepLabel(d,st)+(stepPar(n,st)!=null?' ('+f2(stepPar(n,st))+' s)':'')+': '+r[0]+' clean, '+r[1]+' missed')});
     o.push('Reps: '+t.tot[0]+' clean, '+t.tot[1]+' missed','Sets timed: '+t.x.sets+(t.sets.length?' ('+t.sets.map(z=>f2(z.tm)+(z.atPar?' to par':'')).join(', ')+')':''),'Notes: '+(t.x.note.trim()||'None'))});
   o.push('','Sent from the Dry Fire Programs app.');
@@ -765,7 +785,7 @@ async function startRun(fresh){
   try{speechSynthesis.cancel()}catch(e){}
   const run=++T.run;T.phase='voice';T.osc=[];
   $('tGo').textContent='Stop';$('tGo').classList.add('stop');$('tRead').textContent='0.00';$('tRead').classList.remove('hot');
-  if(fresh&&(T.for||T.rr)){
+  if(fresh){
     setState('Make ready');mirror();if(hasVoice()){await say('Make ready');if(run!==T.run)return}
     const su=Math.max(0,Math.min(300,parseInt($('tSetup').value)||0));
     for(let r=su;r>0;r--){$('tRead').textContent=String(r);setState('Setup: '+r+' s');mirror();await wait(1000);if(run!==T.run)return}
