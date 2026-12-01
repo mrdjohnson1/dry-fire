@@ -253,7 +253,7 @@ button.sm{min-height:40px;padding:6px 12px}
       <button id="dReport">Day report</button>
     </div>
   </div>
-  <div class="btns" id="stepRow" style="margin-bottom:16px"><span>Par drop after a successful 10-rep block:</span><span class="seg"><button data-step="0.1">0.10</button><button data-step="0.2">0.20</button></span></div>
+  <div class="btns" id="stepRow" style="margin-bottom:16px"><span>Par drop after 3 Successful ratings in a row (3-rep blocks):</span><span class="seg"><button data-step="0.1">0.10</button><button data-step="0.2">0.20</button></span></div>
   <div class="drills" id="drills"></div>
 </div></section>
 
@@ -341,7 +341,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const isMatch=d=>W[d.wi].mode==='Match Mode';
 const dayOf=n=>DAYS.find(x=>x.day===n)||DAYS[0];
-const dr=(day,i)=>{const k=day+'-'+i,t=S.dr[k]||(S.dr[k]={});return Object.assign(t,{par:t.par??null,streak:t.streak||0,ok:t.ok||0,bad:t.bad||0,hist:t.hist||[],undo:t.undo||[],sets:t.sets||0,done:!!t.done,note:t.note||'',left:t.left??10,await:!!t.await})};
+const BLK=3;
+const dr=(day,i)=>{const k=day+'-'+i,t=S.dr[k]||(S.dr[k]={});return Object.assign(t,{par:t.par??null,streak:t.streak||0,ok:t.ok||0,bad:t.bad||0,hist:t.hist||[],undo:t.undo||[],sets:t.sets||0,done:!!t.done,note:t.note||'',left:Math.min(t.left??BLK,BLK),await:!!t.await})};
 const f2=n=>(Math.round(n*100)/100).toFixed(2);
 const drName=(day,i)=>i>=0?dayOf(day).drills[i].name:'';
 
@@ -354,12 +355,12 @@ function describe(e){
   const p=e.par!=null?' (par '+f2(e.par)+' s)':'';
   switch(e.ty){
     case'open':return'Opened the app';
-    case'set':return'Timer string: '+f2(e.tm)+' s'+(e.atPar?', ran to par':e.par!=null?', stopped before par':', stopped')+p+(e.cnt?', rep counted ('+e.left+' left)':'');
-    case'ok':return(e.blk?'10-rep block rated '+(e.match?'clean':'successful'):(e.match?'Clean rep':'Successful rep'))+p;
-    case'bad':return(e.blk?'10-rep block rated '+(e.match?'make-up needed':'failed')+', par kept':(e.match?'Make-up or uncalled rep':'Failed rep'))+p;
-    case'blkreset':return'Rep count reset to 10';
+    case'set':return'Timer string: '+f2(e.tm)+' s'+(e.atPar?', ran to par':e.par!=null?', stopped before par':', stopped')+p+(e.cnt?', rep counted ('+e.left+' left)':e.free?', unlimited rep #'+e.fn:'');
+    case'ok':return(e.blk?'Drill rated '+(e.match?'clean':'successful'):(e.match?'Clean rep':'Successful rep'))+p;
+    case'bad':return(e.blk?'Drill rated '+(e.match?'make-up needed':'failed')+', par kept':(e.match?'Make-up or uncalled rep':'Failed rep'))+p;
+    case'blkreset':return'Rep count reset';
     case'parset':return'Par set to '+f2(e.par)+' s';
-    case'pardrop':return'Par dropped from '+f2(e.from)+' to '+f2(e.par)+' s'+(e.blk?' after a successful block':' after 3 in a row');
+    case'pardrop':return'Par dropped from '+f2(e.from)+' to '+f2(e.par)+' s after 3 in a row';
     case'undo':return'Undid last entry';
     case'dDone':return'Drill marked complete';
     case'dOpen':return'Drill marked not complete';
@@ -398,16 +399,16 @@ function renderDay(){
   document.querySelectorAll('[data-step]').forEach(b=>b.classList.toggle('on',+b.dataset.step===S.step));
   $('drills').innerHTML=d.drills.map((x,i)=>{
     const t=dr(d.day,i);
-    const lk=T.for===d.day+'-'+i,pips=`<div class="pips reps" aria-label="${t.left} of 10 reps left">${Array.from({length:10},(_,k)=>`<i class="${k<10-t.left?'on':''}"></i>`).join('')}<span>${t.await?'Block done, rate it':t.left+' of 10 reps left'}</span></div>`;
-    const rate=t.await?`<p class="rateq">${m?'10 reps done. Were they clean?':'10 reps done. Successful drops the par by '+f2(S.step)+' s; Failed keeps '+f2(t.par)+' s for another 10.'}</p>`:'';
-    const ctl=`<div class="cardtimer${lk?' live':''}"><div><div class="mirRead${lk?'':' idle'}">${lk?esc($('tRead').textContent):(m?'0.00':t.par==null?'--':f2(t.par))}</div><div class="mirState lbl">${lk?esc($('tState').textContent):m?'No par: Stop after each rep to count it':t.par==null?'Set a par to start':'Par '+f2(t.par)+' s, auto repeat'}</div></div>
-      <div class="btns"><button class="go gosm mirGo" data-act="run" data-i="${i}" ${(!m&&t.par==null)||t.await?'disabled':''}>${lk&&T.phase!=='idle'?'Stop':'Start 10 reps'}</button><button data-act="time" data-i="${i}">Open full timer</button><button data-act="clock" data-i="${i}" class="mirCkBtn">${C.run?'Session timer '+esc($('ckRead').textContent):'Start session timer'}</button></div></div>`;
+    const lk=T.for===d.day+'-'+i,pips=`<div class="pips reps" aria-label="${t.left} of ${BLK} reps left">${Array.from({length:BLK},(_,k)=>`<i class="${k<BLK-t.left?'on':''}"></i>`).join('')}<span>${t.await?'Drill complete, rate it':t.left+' of '+BLK+' reps left'}</span></div>${m?'':`<div class="pips" aria-label="${t.streak} of 3 Successful in a row">${[0,1,2].map(k=>`<i class="${k<t.streak?'on':''}"></i>`).join('')}<span>${t.streak}/3 Successful in a row</span></div>`}`;
+    const rate=t.await?`<p class="rateq">${m?'Drill complete. Were the reps clean?':'Drill complete. '+(t.streak===2?'One more Successful drops the par by '+f2(S.step)+' s.':'Successful counts toward 3 in a row; Failed restarts the count at '+f2(t.par)+' s.')}</p>`:'';
+    const ctl=`<div class="cardtimer${lk?' live':''}"><div><div class="mirRead${lk?'':' idle'}">${lk?esc($('tRead').textContent):(m?'0.00':t.par==null?'--':f2(t.par))}</div><div class="mirFree lbl"${lk&&T.free?'':' hidden'}>Unlimited reps: ${lk&&T.free?T.freeN:0}</div><div class="mirState lbl">${lk?esc($('tState').textContent):m?'No par: Stop after each rep to count it':t.par==null?'Set a par to start':'Par '+f2(t.par)+' s, auto repeat'}</div></div>
+      <div class="btns"><button class="go gosm mirGo" data-act="run" data-i="${i}" ${(!m&&t.par==null)||t.await?'disabled':''}>${lk&&T.phase!=='idle'?'Stop':'Start '+BLK+' reps'}</button><button class="mirFreeBtn" data-act="free" data-i="${i}" ${!m&&t.par==null?'disabled':''}>${lk&&T.free&&T.phase!=='idle'?'Stop':'Unlimited reps'}</button><button data-act="time" data-i="${i}">Open full timer</button><button data-act="clock" data-i="${i}" class="mirCkBtn">${C.run?'Session timer '+esc($('ckRead').textContent):'Start session timer'}</button></div></div>`;
     const track=m?`${ctl}${pips}${rate}<div class="par"><div class="v">${t.ok}<small> clean blocks</small></div><div class="v">${t.bad}<small> make-up</small></div><div class="v">${t.sets}<small> strings</small></div></div>
-      <div class="btns"><button class="yes" data-act="ok" data-i="${i}" ${t.await?'':'disabled'}>Clean block</button><button data-act="bad" data-i="${i}" ${t.await?'':'disabled'}>Make-up needed</button><button data-act="undo" data-i="${i}" ${t.undo.length?'':'disabled'}>Undo</button><button data-act="rreset" data-i="${i}" ${t.left===10&&!t.await?'disabled':''}>Reset reps</button></div>`
+      <div class="btns"><button class="yes" data-act="ok" data-i="${i}" ${t.await?'':'disabled'}>Clean block</button><button data-act="bad" data-i="${i}" ${t.await?'':'disabled'}>Make-up needed</button><button data-act="undo" data-i="${i}" ${t.undo.length?'':'disabled'}>Undo</button><button data-act="rreset" data-i="${i}" ${t.left===BLK&&!t.await?'disabled':''}>Reset reps</button></div>`
     :`<div class="par"><div><label for="par${i}" style="font-size:14px;color:var(--soft)">Current par</label><div class="v">${t.par==null?'<small>not set</small>':f2(t.par)+'<small> s</small>'}</div></div>
       <div><input id="par${i}" type="number" step="0.05" min="0.1" placeholder="2.50" value="${t.par==null?'':f2(t.par)}" aria-label="Set par in seconds"> <button data-act="set" data-i="${i}">Set</button></div></div>
       ${ctl}${pips}${rate}
-      <div class="btns"><button class="yes" data-act="ok" data-i="${i}" ${t.await?'':'disabled'}>Successful rep</button><button data-act="bad" data-i="${i}" ${t.await?'':'disabled'}>Failed rep</button><button data-act="undo" data-i="${i}" ${t.undo.length?'':'disabled'}>Undo</button><button data-act="rreset" data-i="${i}" ${t.left===10&&!t.await?'disabled':''}>Reset reps</button></div>
+      <div class="btns"><button class="yes" data-act="ok" data-i="${i}" ${t.await?'':'disabled'}>Successful rep</button><button data-act="bad" data-i="${i}" ${t.await?'':'disabled'}>Failed rep</button><button data-act="undo" data-i="${i}" ${t.undo.length?'':'disabled'}>Undo</button><button data-act="rreset" data-i="${i}" ${t.left===BLK&&!t.await?'disabled':''}>Reset reps</button></div>
       <div class="hist">${t.ok} successful ${t.ok===1?'block':'blocks'}, ${t.bad} failed, ${t.sets} ${t.sets===1?'string':'strings'} timed${t.hist.length?'. Par history: '+t.hist.map(f2).join(' > '):''}</div>`;
     return `<article class="drill${t.done?' isdone':''}"><div class="dtop"><div><div class="n">Drill ${i+1}</div><h3>${esc(x.name)}</h3></div><button class="mark${t.done?' on':''}" data-act="done" data-i="${i}" aria-pressed="${t.done}">${t.done?'Drill complete':'Mark drill complete'}</button></div>
       <dl><dt>Setup</dt><dd>${esc(x.setup||'')}</dd><dt>Start</dt><dd>${esc(x.start||'')}</dd><dt>Procedure</dt><dd>${esc(x.procedure||'')}</dd></dl>
@@ -437,12 +438,14 @@ document.addEventListener('click',e=>{
   const L=o=>addLog({day:d.day,i,...o});
   let msg='';
   if(act==='set'){const v=parseFloat($('par'+i).value);if(!(v>0)){msg='Enter a par above 0.';}else{snap();t.par=v;t.streak=0;t.hist.push(v);L({ty:'parset',par:v});loadTimer(d,i,true);msg='Par set to '+f2(v)+' s. Par timer loaded with this drill.'}}
-  else if(act==='ok'){if(!t.await)return;snap();t.ok++;L({ty:'ok',par:m?null:t.par,match:m,blk:true});t.left=10;t.await=false;
-    if(!m){const np=Math.max(0.1,Math.round((t.par-S.step)*100)/100);msg='Par dropped from '+f2(t.par)+' to '+f2(np)+' s. Next 10 reps are ready.';L({ty:'pardrop',from:t.par,par:np,blk:true});t.par=np;t.hist.push(np);if(T.for===d.day+'-'+i)$('tPar').value=f2(np)}else msg='Clean block logged. Next 10 reps are ready.'}
-  else if(act==='bad'){if(!t.await)return;snap();t.bad++;t.streak=0;L({ty:'bad',par:m?null:t.par,match:m,blk:true});t.left=10;t.await=false;msg=m?'Logged. Run another 10.':'Par stays at '+f2(t.par)+' s. Run another 10.'}
-  else if(act==='rreset'){snap();t.left=10;t.await=false;L({ty:'blkreset'});msg='Rep count reset to 10.'}
+  else if(act==='ok'){if(!t.await)return;snap();t.ok++;L({ty:'ok',par:m?null:t.par,match:m,blk:true});t.left=BLK;t.await=false;
+    if(!m){t.streak++;if(t.streak>=3){const np=Math.max(0.1,Math.round((t.par-S.step)*100)/100);msg='3 Successful in a row. Par dropped from '+f2(t.par)+' to '+f2(np)+' s.';L({ty:'pardrop',from:t.par,par:np,blk:true});t.par=np;t.hist.push(np);t.streak=0;if(T.for===d.day+'-'+i)$('tPar').value=f2(np)}else msg=t.streak+' of 3 Successful in a row. Run the drill again at '+f2(t.par)+' s.'}else msg='Clean reps logged. Next '+BLK+' reps are ready.'}
+  else if(act==='bad'){if(!t.await)return;snap();t.bad++;t.streak=0;L({ty:'bad',par:m?null:t.par,match:m,blk:true});t.left=BLK;t.await=false;msg=m?'Logged. Run another '+BLK+'.':'Count reset to 0 of 3. Run the drill again at '+f2(t.par)+' s.'}
+  else if(act==='rreset'){snap();t.left=BLK;t.await=false;L({ty:'blkreset'});msg='Rep count reset to '+BLK+'.'}
   else if(act==='run'){if(T.for===d.day+'-'+i&&T.phase!=='idle'){stopAll();setState('Stopped');renderDay();return}
     if(t.await||(!m&&t.par==null))return;if(T.phase!=='idle')stopAll();loadTimer(d,i,true);$('tLoop').checked=true;startRun();renderDay();return}
+  else if(act==='free'){if(T.for===d.day+'-'+i&&T.free&&T.phase!=='idle'){const n=T.freeN||0;stopAll();setState('Stopped after '+n+(n===1?' rep':' reps'));renderDay();return}
+    if(!m&&t.par==null)return;if(T.phase!=='idle')stopAll();loadTimer(d,i,true);T.free=true;T.freeN=0;$('tLoop').checked=true;startRun();renderDay();return}
   else if(act==='clock'){if(!C.run){C.label='Dry fire session';ckSave();$('ckGo').onclick()}else $('ckBox').scrollIntoView({behavior:'smooth',block:'center'});renderDay();return}
   else if(act==='undo'){const u=t.undo.pop();if(u){Object.assign(t,JSON.parse(u));L({ty:'undo'})}msg='Undone.'}
   else if(act==='done'){t.done=!t.done;L({ty:t.done?'dDone':'dOpen'});
@@ -719,7 +722,7 @@ function buildRRReport(fmt){
 const T={phase:'idle',run:0,for:null,rr:null,ctx:null,raf:0,startAt:0,parAt:0,loopT:0,osc:[]};
 const CMD1='Are you ready?',CMD2='Standby',CMD3='Make ready for your next string!';
 function loadTimer(d,i,stay){
-  const t=dr(d.day,i),x=d.drills[i];T.for=d.day+'-'+i;T.rr=null;
+  const t=dr(d.day,i),x=d.drills[i];T.for=d.day+'-'+i;T.rr=null;T.free=false;
   const m=isMatch(d);$('tUsePar').checked=!m&&t.par!=null;if(t.par!=null)$('tPar').value=f2(t.par);
   $('tFor').textContent='Day '+d.day+': '+x.name+(m?' (no par)':'');$('tManual').hidden=false;
   if(stay)return;
@@ -736,7 +739,7 @@ function say(text){return new Promise(res=>{
 })}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const setState=t=>{$('tState').textContent=t;mirror()};
-function mirror(){const r=$('tRead').textContent,st=$('tState').textContent,hot=$('tRead').classList.contains('hot');document.querySelectorAll('.mirRead').forEach(el=>{el.textContent=r;el.classList.toggle('hot',hot)});document.querySelectorAll('.mirState').forEach(el=>el.textContent=st);document.querySelectorAll('.mirGo').forEach(el=>el.textContent=T.phase==='idle'?'Start 10 reps':'Stop')}
+function mirror(){const r=$('tRead').textContent,st=$('tState').textContent,hot=$('tRead').classList.contains('hot');document.querySelectorAll('.mirRead').forEach(el=>{el.textContent=r;el.classList.toggle('hot',hot)});document.querySelectorAll('.mirState').forEach(el=>el.textContent=st);document.querySelectorAll('.mirGo').forEach(el=>el.textContent=T.phase==='idle'?'Start '+BLK+' reps':'Stop');document.querySelectorAll('.mirFreeBtn').forEach(el=>el.textContent=T.free&&T.phase!=='idle'?'Stop':'Unlimited reps');document.querySelectorAll('.mirFree').forEach(el=>{el.hidden=!T.free;el.textContent='Unlimited reps: '+(T.freeN||0)})}
 async function startRun(){
   try{if(!T.ctx)T.ctx=new (window.AudioContext||window.webkitAudioContext)();T.ctx.resume&&T.ctx.resume()}catch(e){T.ctx=null}
   try{speechSynthesis.cancel()}catch(e){}
@@ -776,8 +779,9 @@ function logString(tm,atPar){
   if(T.rr){const s=rrSess(),n=T.rr.n;if(s)rrSd(s,n).sets++;addLog({ty:'set',prog:2,sid:s?s.id:null,n,k:T.rr.k,tm,atPar,par:T.curPar});save();if(S.prog===2&&!(document.activeElement&&document.activeElement.matches('textarea')))renderRR();renderLog();if(!$('rep').hidden)buildReport();return}
   let cnt=false,left=null;
   if(T.for){[day,i]=T.for.split('-').map(Number);const t=dr(day,i),mm=isMatch(dayOf(day));t.sets++;
-    if(!t.await&&(mm||atPar)){cnt=true;t.left=Math.max(0,t.left-1);left=t.left;if(t.left===0){t.await=true;T.blockDone=true}}}
-  addLog({ty:'set',day,i,tm,atPar,par:T.curPar,cnt:cnt||undefined,left:cnt?left:undefined});save();
+    if(T.free){if(mm||atPar){T.freeN=(T.freeN||0)+1;cnt='free'}}
+    else if(!t.await&&(mm||atPar)){cnt=true;t.left=Math.max(0,Math.min(BLK,t.left)-1);left=t.left;if(t.left===0){t.await=true;T.blockDone=true}}}
+  addLog({ty:'set',day,i,tm,atPar,par:T.curPar,cnt:cnt===true||undefined,left:cnt===true?left:undefined,free:cnt==='free'||undefined,fn:cnt==='free'?T.freeN:undefined});save();mirror();
   if(day===S.day&&!(document.activeElement&&document.activeElement.matches('textarea')))renderDay();
   renderLog();if(!$('rep').hidden&&day===S.day)buildReport();
 }
@@ -795,7 +799,7 @@ try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){
 try{const v=localStorage.getItem(KEY+'-voice');if(v==='0')$('tVoice').checked=false}catch(e){}
 $('tVoice').addEventListener('change',()=>{try{localStorage.setItem(KEY+'-voice',$('tVoice').checked?'1':'0')}catch(e){}});
 $('tGo').onclick=toggle;
-$('tManual').onclick=()=>{T.for=null;T.rr=null;$('tFor').textContent='Manual par';$('tManual').hidden=true;$('tUsePar').checked=true};
+$('tManual').onclick=()=>{T.for=null;T.rr=null;T.free=false;$('tFor').textContent='Manual par';$('tManual').hidden=true;$('tUsePar').checked=true};
 /* ===== Session timer: count up or down, alarm ===== */
 const CK=KEY+'-clock';
 let C={mode:'down',label:'Warm-up',mins:10,secs:0,alarm:true,run:false,start:0,acc:0,fired:false};
@@ -858,7 +862,7 @@ const msg=t=>{$('bMsg').textContent=t};
 const COLS=['Record','Timestamp','Date','Time','Day','Drill #','Drill','Event','Event code','Par (s)','From par (s)','String time (s)','Ran to par','Match mode','Details','Note','Streak','Reps good','Reps failed','Sets','Complete','Par history','Setting','Value','Program','R&R drill','Step','Session','Extra','Reps left'];
 const rrState=()=>JSON.stringify({...S.rr,cur:S.rr.cur});
 const chunks=(str,n)=>{const o=[];for(let i=0;i<str.length;i+=n)o.push(str.slice(i,i+n));return o.length?o:['']};
-const extraOf=e=>{const o={};['plan','rot','done','of','auto','lbl','mode','st','dur','cnt','left','blk'].forEach(k=>{if(e[k]!=null)o[k]=e[k]});return Object.keys(o).length?JSON.stringify(o):''};
+const extraOf=e=>{const o={};['plan','rot','done','of','auto','lbl','mode','st','dur','cnt','left','blk','free','fn'].forEach(k=>{if(e[k]!=null)o[k]=e[k]});return Object.keys(o).length?JSON.stringify(o):''};
 const crow=o=>COLS.map(c=>csvQ(o[c])).join(',');
 const hasData=t=>t.par!=null||t.ok||t.bad||t.sets||t.done||(t.note||'').trim()||(t.hist||[]).length;
 function toCSV(withState){
@@ -919,16 +923,16 @@ function replay(log){
     if(!e.day)return;
     if(e.ty==='dayDone'||e.ty==='dayOpen'){done[e.day]=e.ty==='dayDone';return}
     if(!(e.i>=0))return;const k=e.day+'-'+e.i;
-    const t=dr2[k]||(dr2[k]={par:null,streak:0,ok:0,bad:0,hist:[],undo:[],sets:0,done:false,note:'',left:10,await:false}),s=stk[k]||(stk[k]=[]);
+    const t=dr2[k]||(dr2[k]={par:null,streak:0,ok:0,bad:0,hist:[],undo:[],sets:0,done:false,note:'',left:BLK,await:false}),s=stk[k]||(stk[k]=[]);
     const snap=()=>s.push(JSON.stringify({par:t.par,streak:t.streak,ok:t.ok,bad:t.bad,hist:t.hist,left:t.left,await:t.await}));
     switch(e.ty){
-      case'blkreset':snap();t.left=10;t.await=false;break;
+      case'blkreset':snap();t.left=BLK;t.await=false;break;
       case'parset':snap();t.par=e.par;t.streak=0;t.hist=t.hist.concat(e.par);break;
-      case'ok':snap();t.ok++;if(e.blk){t.left=10;t.await=false}else if(!e.match)t.streak++;break;
+      case'ok':snap();t.ok++;if(e.blk){t.left=BLK;t.await=false}if(!e.match)t.streak++;break;
       case'pardrop':t.par=e.par;t.streak=0;t.hist=t.hist.concat(e.par);break;
-      case'bad':snap();t.bad++;t.streak=0;if(e.blk){t.left=10;t.await=false}break;
+      case'bad':snap();t.bad++;t.streak=0;if(e.blk){t.left=BLK;t.await=false}break;
       case'undo':{const u=s.pop();if(u)Object.assign(t,JSON.parse(u));break}
-      case'set':t.sets++;if(e.cnt){t.left=e.left??Math.max(0,t.left-1);if(t.left===0)t.await=true}break;
+      case'set':t.sets++;if(e.cnt){t.left=Math.min(BLK,e.left??Math.max(0,t.left-1));if(t.left===0)t.await=true}break;
       case'dDone':t.done=true;break;case'dOpen':t.done=false;break;
       case'note':t.note=e.tx||'';break}
   });
@@ -943,7 +947,7 @@ function fromRows(R,stateSheet){
       if(r.Setting==='prog')out.prog=parseInt(r.Value)===2?2:1;const m=/^rr(\d+)$/.exec(r.Setting||'');if(m)rrc[+m[1]]=String(r.Value)}
     else if(rec==='day'){hasState=true;const d=parseInt(r.Day);if(d)out.done[d]=r.Complete!=='no'}
     else if(rec==='drill'){hasState=true;const d=parseInt(r.Day),i=parseInt(r['Drill #'])-1;if(!(d>=1&&d<=28&&i>=0&&i<=1))return;
-      out.dr[d+'-'+i]={par:num(r['Par (s)']),streak:parseInt(r.Streak)||0,ok:parseInt(r['Reps good'])||0,bad:parseInt(r['Reps failed'])||0,sets:parseInt(r.Sets)||0,done:r.Complete==='yes',hist:(r['Par history']||'').split(/[^\d.]+/).map(num).filter(x=>x!=null),note:r.Note||'',undo:[],left:r['Reps left']!==undefined&&r['Reps left']!==''?parseInt(r['Reps left']):10,await:/\*/.test(r['Reps left']||'')}}
+      out.dr[d+'-'+i]={par:num(r['Par (s)']),streak:parseInt(r.Streak)||0,ok:parseInt(r['Reps good'])||0,bad:parseInt(r['Reps failed'])||0,sets:parseInt(r.Sets)||0,done:r.Complete==='yes',hist:(r['Par history']||'').split(/[^\d.]+/).map(num).filter(x=>x!=null),note:r.Note||'',undo:[],left:r['Reps left']!==undefined&&r['Reps left']!==''?parseInt(r['Reps left']):BLK,await:/\*/.test(r['Reps left']||'')}}
     else{const e=rowToLog(r,n);if(e)log.push(e)}
   });
   if(rrc.length){try{out.rr=JSON.parse(rrc.join(''));hasState=true}catch(e){}}
@@ -1044,7 +1048,7 @@ function fromXLSX(buf){
   const R=[];const str=v=>v instanceof Date?v.toISOString():String(v??'');
   (A||[]).forEach(r=>R.push({Record:'setting',Setting:str(r.Setting),Value:str(r.Value)}));
   (Y||[]).forEach(r=>{if(str(r['Day complete']).toLowerCase()==='yes')R.push({Record:'day',Day:str(r.Day),Complete:'yes'})});
-  (D||[]).forEach(r=>{const has=['Current par (s)','Reps good','Reps failed','Sets timed','Notes','Par history'].some(k=>str(r[k])!==''&&str(r[k])!=='0')||!['','10'].includes(str(r['Reps left']))||['x'].some(k=>str(r[k])!==''&&str(r[k])!=='0')||str(r.Complete).toLowerCase()==='yes';if(!has)return;
+  (D||[]).forEach(r=>{const has=['Current par (s)','Reps good','Reps failed','Sets timed','Notes','Par history'].some(k=>str(r[k])!==''&&str(r[k])!=='0')||!['',String(BLK)].includes(str(r['Reps left']))||['x'].some(k=>str(r[k])!==''&&str(r[k])!=='0')||str(r.Complete).toLowerCase()==='yes';if(!has)return;
     R.push({Record:'drill',Day:str(r.Day),'Drill #':str(r['Drill #']),Drill:str(r.Drill),'Par (s)':str(r['Current par (s)']),Streak:str(r.Streak),'Reps good':str(r['Reps good']),'Reps failed':str(r['Reps failed']),Sets:str(r['Sets timed']),Complete:str(r.Complete).toLowerCase(),'Par history':str(r['Par history']),Note:str(r.Notes),'Reps left':str(r['Reps left'])})});
   (L||[]).forEach(r=>{const dtv=r['Date & time'];R.push({Record:'log',Program:str(r.Program),'R&R drill':str(r['R&R drill']),Step:str(r.Step),Session:str(r.Session),Extra:str(r.Extra),Timestamp:str(r.Timestamp)||(dtv instanceof Date?dtv.toISOString():''),Day:str(r.Day),'Drill #':str(r['Drill #']),Drill:str(r.Drill),Event:str(r.Event),'Event code':str(r['Event code']),'Par (s)':str(r['Par (s)']),'From par (s)':str(r['From par (s)']),'String time (s)':str(r['String time (s)']),'Ran to par':str(r['Ran to par']),'Match mode':str(r['Match mode']),Details:str(r.Details),Note:str(r.Note)})});
   return fromRows(R,!!(D||Y));
