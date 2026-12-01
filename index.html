@@ -118,6 +118,10 @@ footer{font-size:14px;color:var(--soft)}
 .cardtimer .go:disabled{opacity:.45}
 .pips.reps i{width:14px;height:14px}
 .drill button:disabled{opacity:.4;cursor:not-allowed}
+.lad tr.live td{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.lad .runb{min-width:4.2em}
+.lad .saved{font-weight:600;color:var(--ok)}
+.lad button:disabled{opacity:.4;cursor:not-allowed}
 .rateq{margin:0;font-weight:600;color:var(--red)}
 .ck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px 32px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;align-items:start}
 .ckl,.ckr{display:grid;gap:12px;align-content:start}
@@ -195,6 +199,7 @@ button.sm{min-height:40px;padding:6px 12px}
       <div><label for="tMin">Delay min</label><input id="tMin" type="number" step="0.5" min="0" value="1.5"></div>
       <div><label for="tMax">Delay max</label><input id="tMax" type="number" step="0.5" min="0" value="4"></div>
       <div><label for="tRest">Rest (s)</label><input id="tRest" type="number" step="1" min="1" value="5"></div>
+      <div><label for="tWin">No-par rep (s)</label><input id="tWin" type="number" step="0.5" min="1" value="5"></div>
     </div>
     <div class="row">
       <button class="go" id="tGo">Start</button>
@@ -355,7 +360,7 @@ function describe(e){
   const p=e.par!=null?' (par '+f2(e.par)+' s)':'';
   switch(e.ty){
     case'open':return'Opened the app';
-    case'set':return'Timer string: '+f2(e.tm)+' s'+(e.atPar?', ran to par':e.par!=null?', stopped before par':', stopped')+p+(e.cnt?', rep counted ('+e.left+' left)':e.free?', unlimited rep #'+e.fn:'');
+    case'set':return'Timer string: '+f2(e.tm)+' s'+(e.atPar?', ran to par':e.par!=null?', stopped before par':', stopped')+p+(e.cnt?', rep counted ('+e.left+' left)':e.free?', unlimited rep #'+e.fn:e.rn?', rep '+e.rn+' of the step':'');
     case'ok':return(e.blk?'Drill rated '+(e.match?'clean':'successful'):(e.match?'Clean rep':'Successful rep'))+p;
     case'bad':return(e.blk?'Drill rated '+(e.match?'make-up needed':'failed')+', par kept':(e.match?'Make-up or uncalled rep':'Failed rep'))+p;
     case'blkreset':return'Rep count reset';
@@ -373,12 +378,13 @@ function describe(e){
     case'sessRot':return'Rotation changed to '+(e.rot==='A'?'drills 15-27':'drills 28-38');
     case'rrDone':return'Drill marked done'+(e.auto?' (ladder complete)':'');
     case'rrOpen':return'Drill marked not done';
-    case'rrundo':return'Undid last rep';
+    case'rrundo':return'Undid last entry';
+    case'rrsave':{const d=RRD(e.n),st=d.L[e.k];return'Step saved'+(st?', '+stepLabel(d,st):'')+': '+e.c+' clean, '+e.mi+' missed'}
     case'clock':return e.lbl+' timer: '+mmss(e.tm)+' ('+(e.mode==='down'?'count down'+(e.dur?' from '+mmss(e.dur):''):'count up'+(e.dur?', alarm at '+mmss(e.dur):''))+', '+e.st+')';
     case'note':return'Note saved: '+(e.tx?(e.tx.length>140?e.tx.slice(0,140)+'...':e.tx):'(cleared)');
     default:return e.ty}
 }
-const EV={open:'App opened',set:'Timer string (set)',ok:'Rep logged',bad:'Rep logged',parset:'Par set',pardrop:'Par dropped',undo:'Undo',dDone:'Drill complete',dOpen:'Drill reopened',dayDone:'Day complete',dayOpen:'Day reopened',note:'Note',rrok:'R&R rep',rrmiss:'R&R rep',base:'Baseline recorded',sessStart:'Session started',sessEnd:'Session finished',sessRot:'Rotation changed',rrDone:'R&R drill done',rrOpen:'R&R drill reopened',rrundo:'R&R undo',clock:'Session timer',blkreset:'Reps reset'};
+const EV={open:'App opened',set:'Timer string (set)',ok:'Rep logged',bad:'Rep logged',parset:'Par set',pardrop:'Par dropped',undo:'Undo',dDone:'Drill complete',dOpen:'Drill reopened',dayDone:'Day complete',dayOpen:'Day reopened',note:'Note',rrok:'R&R rep',rrmiss:'R&R rep',base:'Baseline recorded',sessStart:'Session started',sessEnd:'Session finished',sessRot:'Rotation changed',rrDone:'R&R drill done',rrOpen:'R&R drill reopened',rrundo:'R&R undo',rrsave:'R&R step saved',clock:'Session timer',blkreset:'Reps reset'};
 const where=e=>e.ty==='clock'?'Session timer':e.prog===2?'R&R'+(e.n?' drill '+e.n+', '+RRD(e.n).name:' session'):(e.day?'Day '+e.day:'')+(e.i>=0?', '+drName(e.day,e.i):'');
 try{if(!sessionStorage.getItem(KEY+'-open')){sessionStorage.setItem(KEY+'-open','1');addLog({ty:'open'});save()}}catch(e){addLog({ty:'open'});save()}
 
@@ -590,14 +596,14 @@ const rotName=r=>r==='A'?'drills 15-27':'drills 28-38';
 function rrList(plan,rot){return plan==='accel'?rng(1,38):rng(1,14).concat(rot==='A'?rng(15,27):rng(28,38))}
 const rrSess=()=>S.rr.sessions.find(s=>s.id===S.rr.cur)||null;
 const rrLast=()=>rrSess()||S.rr.sessions[S.rr.sessions.length-1]||null;
-function rrSd(s,n){const d=RRD(n);const x=s.d[n]||(s.d[n]={});x.reps=x.reps||d.L.map(()=>[0,0]);while(x.reps.length<d.L.length)x.reps.push([0,0]);x.sets=x.sets||0;x.done=!!x.done;x.note=x.note||'';x.hist=x.hist||[];return x}
+function rrSd(s,n){const d=RRD(n);const x=s.d[n]||(s.d[n]={});x.reps=x.reps||d.L.map(()=>[0,0]);while(x.reps.length<d.L.length)x.reps.push([0,0]);x.sets=x.sets||0;x.done=!!x.done;x.note=x.note||'';x.hist=x.hist||[];x.ran=x.ran||d.L.map((st,k)=>Math.min(st[1],x.reps[k][0]+x.reps[k][1]));x.sv=x.sv||d.L.map((st,k)=>x.reps[k][0]+x.reps[k][1]>=st[1]);while(x.ran.length<d.L.length)x.ran.push(0);while(x.sv.length<d.L.length)x.sv.push(false);return x}
 const rrBaseList=n=>S.rr.base[n]||[];
 const rrBase=n=>{const b=rrBaseList(n);return b.length?b[b.length-1].v:null};
 const offLabel=k=>k==='s'?'slow motion, no timer':k==='n'?'no par time':k===0?'at baseline':(k>0?'+':'-')+Math.abs(k).toFixed(1)+' '+(k>0?'over':'under')+' baseline';
 function stepLabel(d,st){const u=d.u==='rev'?(st[1]===1?' revolution':' revolutions'):'';return st[1]+u+' '+(st[2]&&st[0]==='s'?st[2]+', no timer':offLabel(st[0]))+(st[2]&&st[0]!=='s'?', '+st[2]:'')}
 function stepPar(n,st){if(typeof st[0]!=='number')return null;const b=rrBase(n);return b==null?null:Math.max(0.05,Math.round((b+st[0])*100)/100)}
 const stepFull=(st,r)=>r[0]+r[1]>=st[1];
-function rrDrillFull(n,x){const d=RRD(n);return d.L.length>0&&d.L.every((st,k)=>stepFull(st,x.reps[k]))}
+function rrDrillFull(n,x){const d=RRD(n);return d.L.length>0&&d.L.every((st,k)=>x.sv[k])}
 const rrRepTotals=x=>x.reps.reduce((a,r)=>[a[0]+r[0],a[1]+r[1]],[0,0]);
 const daysAgo=ts=>Math.floor((Date.now()-ts)/86400000);
 
@@ -642,8 +648,9 @@ function renderRRDrill(){
   if(d.pending){$('rrBody').innerHTML=`<article class="drill"><h3>Details not added yet</h3><p>Send a photo of page 25 to add this drill's setup, procedure and rep ladder. You can still mark it done for this session.</p></article>`;return}
   const tot=x?rrRepTotals(x):[0,0];
   const stale=bl.length&&daysAgo(bl[bl.length-1].ts)>=7;
-  const ladder=d.L.map((st,k)=>{const r=x?x.reps[k]:[0,0],full=stepFull(st,r),p=stepPar(n,st),num=typeof st[0]==='number';
-    return `<tr class="${full?'full':''}"><td data-l="Step">${esc(stepLabel(d,st))}</td><td class="pn" data-l="Par">${st[0]==='s'?'none':st[0]==='n'?'no par':p==null?'set baseline':f2(p)+' s'}</td><td class="pn" data-l="Reps">${r[0]+r[1]}/${st[1]}</td><td data-l="Log"><div class="btns"><button class="yes sm" data-rrs="ok" data-k="${k}" ${!s||full?'disabled':''} aria-label="Clean rep, step ${k+1}">Clean</button><button class="sm" data-rrs="miss" data-k="${k}" ${!s||full?'disabled':''} aria-label="Missed rep, step ${k+1}">Miss</button>${st[0]==='s'?'':`<button class="sm" data-rrs="time" data-k="${k}" ${num&&p==null?'title="Set a baseline first"':''}>Time</button>`}</div></td></tr>`}).join('');
+  const ladder=d.L.map((st,k)=>{const r=x?x.reps[k]:[0,0],sv=x?x.sv[k]:false,ran=x?x.ran[k]:0,rated=r[0]+r[1],p=stepPar(n,st),live=T.rr&&T.rr.n===n&&T.rr.k===k&&T.phase!=='idle';
+    const ctl=sv?'<span class="saved">Saved</span>':`<button class="go sm runb${live?' stop':''}" data-rrs="run" data-k="${k}" ${!s||(ran>=st[1]&&!live)?'disabled':''}>${live?'Stop':'Run'}</button><button class="yes sm" data-rrs="ok" data-k="${k}" ${!s||rated>=st[1]?'disabled':''} aria-label="Clean rep, step ${k+1}">Clean</button><button class="sm" data-rrs="miss" data-k="${k}" ${!s||rated>=st[1]?'disabled':''} aria-label="Missed rep, step ${k+1}">Miss</button><button class="sm saveb" data-rrs="save" data-k="${k}" ${!s||rated!==st[1]?'disabled':''}>Save step</button>`;
+    return `<tr class="${sv?'full':''}${live?' live':''}"><td data-l="Step">${esc(stepLabel(d,st))}</td><td class="pn" data-l="Par">${typeof st[0]!=='number'?'start beep only':p==null?'set baseline':f2(p)+' s'}</td><td class="pn" data-l="Reps">Ran ${ran}/${st[1]}<br>Rated ${r[0]}c ${r[1]}m</td><td data-l="Log"><div class="btns">${ctl}</div></td></tr>`}).join('');
   $('rrBody').innerHTML=`<div class="rrgrid">
   <article class="drill"><dl>${d.dist?`<dt>Distance</dt><dd>${esc(d.dist)}</dd>`:''}<dt>Targets</dt><dd>${esc(d.tg)}</dd><dt>Start</dt><dd>${esc(d.start)}</dd><dt>Procedure</dt><dd>${esc(d.proc)}</dd><dt>Goal</dt><dd>${esc(d.goal)}</dd></dl>
     <div class="track"><div class="par"><div><span class="lbl">Baseline par</span><div class="v">${b==null?'<small>not set</small>':f2(b)+'<small> s</small>'}</div></div>
@@ -653,16 +660,20 @@ function renderRRDrill(){
   </article>
   <article class="drill"><div class="dtop"><h3>Rep ladder</h3><span class="hist">${tot[0]} clean, ${tot[1]} missed, ${x?x.sets:0} ${x&&x.sets===1?'set':'sets'} timed</span></div>
     <div class="scroll"><table class="lad"><thead><tr><th>Step</th><th>Par</th><th>Reps</th><th>Log</th></tr></thead><tbody>${ladder}</tbody></table></div>
-    <div class="btns"><button data-rrs="undo" ${x&&x.hist.length?'':'disabled'}>Undo last rep</button></div>
+    <div class="btns"><button data-rrs="undo" ${x&&x.hist.length?'':'disabled'}>Undo last entry</button><span class="lbl">Run plays the step's reps back to back. When they finish, tap Clean or Miss for each rep, then Save step.</span></div>
     <div class="notebox"><label for="rrNote">Session notes for this drill</label><textarea id="rrNote" rows="3" ${s?'':'disabled'} placeholder="${s?'What you saw, gear changes, what to fix next':'Start a session to add notes'}">${esc(x?x.note:'')}</textarea><small id="rrNs"></small></div>
   </article></div>`;
 }
 function renderRR(){renderRRPanel();renderRRDrill()}
 function rrGo(n,scroll){S.rr.view=n;save();renderRR();renderLog();try{history.replaceState(null,'','#rr-'+n)}catch(e){}if(scroll)$('rrSec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function rrLoadTimer(n,k,stay){
-  const d=RRD(n),st=d.L[k],p=stepPar(n,st);T.for=null;T.rr={n,k};
-  $('tUsePar').checked=p!=null;if(p!=null)$('tPar').value=f2(p);
-  $('tFor').textContent='R&R '+n+': '+d.name+', '+stepLabel(d,st)+(p==null&&st[0]!=='n'?' (set a baseline for par)':'');$('tManual').hidden=false;
+  const d=RRD(n),st=d.L[k],p=stepPar(n,st),np=typeof st[0]!=='number';
+  if(!stay&&T.phase!=='idle')stopAll();T.for=null;T.free=false;T.rr={n,k,np};
+  let note='';
+  if(np){$('tUsePar').checked=false;note=' (start beep only, '+(parseFloat($('tWin').value)||5)+' s rep window)'}
+  else if(p!=null){$('tUsePar').checked=true;$('tPar').value=f2(p)}
+  else{$('tUsePar').checked=true;note=' (no baseline yet: using par '+f2(parseFloat($('tPar').value)||2)+' s; record a baseline to set the ladder)'}
+  $('tFor').textContent='R&R '+n+': '+d.name+', '+stepLabel(d,st)+note;$('tManual').hidden=false;if(!stay&&T.phase==='idle'){setState('Ready');$('tRead').textContent='0.00';$('tRead').classList.remove('hot')}
   if(stay)return;
   window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
@@ -673,19 +684,23 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-rrs]');if(!a)return;
   const n=S.rr.view,d=RRD(n),s=rrSess(),act=a.dataset.rrs,k=+a.dataset.k;
   if(act==='time'){rrLoadTimer(n,k);return}
-  if(!s)return;const x=rrSd(s,n);let fl='';
-  if(act==='ok'||act==='miss'){const st=d.L[k],r=x.reps[k];if(stepFull(st,r))return;r[act==='ok'?0:1]++;x.hist.push(k+(act==='ok'?':o':':m'));
+  if(!s){if($('rrFl'))$('rrFl').textContent='Start a session first.';return}const x=rrSd(s,n);let fl='';const st=d.L[k];
+  if(act==='run'){if(T.rr&&T.rr.n===n&&T.rr.k===k&&T.phase!=='idle'){stopAll();setState('Stopped');renderRR();return}
+    if(x.sv[k]||x.ran[k]>=st[1])return;if(T.phase!=='idle')stopAll();rrLoadTimer(n,k,true);$('tLoop').checked=true;startRun();renderRR();return}
+  if(act==='ok'||act==='miss'){const r=x.reps[k];if(x.sv[k]||r[0]+r[1]>=st[1])return;r[act==='ok'?0:1]++;x.hist.push(k+(act==='ok'?':o':':m'));
     addLog({ty:act==='ok'?'rrok':'rrmiss',prog:2,sid:s.id,n,k,par:stepPar(n,st)});
-    if(stepFull(st,r)){const open=j=>!stepFull(d.L[j],x.reps[j]);let nk=d.L.findIndex((t,j)=>j>k&&open(j));if(nk<0)nk=d.L.findIndex((t,j)=>open(j));
-      if(nk>=0){fl='Step done. Next: '+stepLabel(d,d.L[nk])+'.';if(T.rr&&T.rr.n===n)rrLoadTimer(n,nk,true)}
-      else if(!x.done){x.done=true;addLog({ty:'rrDone',prog:2,sid:s.id,n,auto:true});fl='Ladder complete. Drill marked done.'}}}
-  else if(act==='undo'){const h=x.hist.pop();if(h){const[kk,t]=h.split(':');x.reps[+kk][t==='o'?0:1]--;addLog({ty:'rrundo',prog:2,sid:s.id,n,k:+kk});fl='Undone.'}}
+    if(r[0]+r[1]===st[1])fl='All '+st[1]+' reps rated. Tap Save step.'}
+  else if(act==='save'){const r=x.reps[k];if(x.sv[k]||r[0]+r[1]!==st[1])return;x.sv[k]=true;x.ran[k]=Math.max(x.ran[k],st[1]);x.hist.push(k+':s');addLog({ty:'rrsave',prog:2,sid:s.id,n,k,c:r[0],mi:r[1]});
+    let nk=d.L.findIndex((t,j)=>j>k&&!x.sv[j]);if(nk<0)nk=d.L.findIndex((t,j)=>!x.sv[j]);
+    if(nk>=0){rrLoadTimer(n,nk,true);fl='Step saved. Next: '+stepLabel(d,d.L[nk])+'. Tap Run when ready.'}
+    else{if(!x.done){x.done=true;addLog({ty:'rrDone',prog:2,sid:s.id,n,auto:true})}fl='All steps saved. Drill marked done.'}}
+  else if(act==='undo'){const h=x.hist.pop();if(h){const[kk,t]=h.split(':');if(t==='s'){x.sv[+kk]=false;if(x.done&&!rrDrillFull(n,x)){x.done=false}}else x.reps[+kk][t==='o'?0:1]--;addLog({ty:'rrundo',prog:2,sid:s.id,n,k:+kk});fl='Undone.'}}
   save();renderRR();renderLog();if(!$('rep').hidden)buildReport();if(fl&&$('rrFl'))$('rrFl').textContent=fl;
 });
 document.addEventListener('click',e=>{
   if(e.target.id==='rrBaseSave'){const v=parseFloat($('rrBaseIn').value),n=S.rr.view;if(!(v>0)){$('rrFl').textContent='Enter a baseline above 0.';return}
     (S.rr.base[n]=S.rr.base[n]||[]).push({ts:Date.now(),v:Math.round(v*100)/100});addLog({ty:'base',prog:2,sid:S.rr.cur,n,par:v});save();
-    const s0=rrSess(),x0=s0?rrSd(s0,n):null,L0=RRD(n).L;let kk=T.rr&&T.rr.n===n?T.rr.k:L0.findIndex((st,j)=>typeof st[0]==='number'&&!(x0&&stepFull(st,x0.reps[j])));if(kk<0)kk=L0.findIndex(st=>typeof st[0]==='number');if(kk>=0)rrLoadTimer(n,kk,true);renderRR();renderLog();$('rrFl').textContent='Baseline recorded: '+f2(v)+' s.'+(kk>=0?' Par timer loaded with '+stepLabel(RRD(n),L0[kk])+(stepPar(n,L0[kk])!=null?' ('+f2(stepPar(n,L0[kk]))+' s)':'')+'.':'')}
+    const s0=rrSess(),x0=s0?rrSd(s0,n):null,L0=RRD(n).L;let kk=T.rr&&T.rr.n===n&&typeof L0[T.rr.k][0]==='number'?T.rr.k:L0.findIndex((st,j)=>typeof st[0]==='number'&&!(x0&&x0.sv[j]));if(kk<0)kk=L0.findIndex(st=>typeof st[0]==='number');if(kk>=0)rrLoadTimer(n,kk,true);renderRR();renderLog();$('rrFl').textContent='Baseline recorded: '+f2(v)+' s.'+(kk>=0?' Par timer loaded with '+stepLabel(RRD(n),L0[kk])+(stepPar(n,L0[kk])!=null?' ('+f2(stepPar(n,L0[kk]))+' s)':'')+'.':'')}
 });
 let rrNoteT=0;
 document.addEventListener('input',e=>{if(e.target.id!=='rrNote')return;const s=rrSess();if(!s)return;rrSd(s,S.rr.view).note=e.target.value;clearTimeout(rrNoteT);rrNoteT=setTimeout(()=>{save();const z=$('rrNs');if(z)z.textContent='Saved'},400)});
@@ -753,7 +768,7 @@ async function startRun(){
   const mn=Math.max(0,parseFloat($('tMin').value)||0),mx=Math.max(mn,parseFloat($('tMax').value)||mn);
   const delay=mn+Math.random()*(mx-mn),par=parseFloat($('tPar').value),usePar=$('tUsePar').checked&&par>0;
   const now=T.ctx?T.ctx.currentTime:0;
-  T.startAt=performance.now()+delay*1000;T.parAt=usePar?T.startAt+par*1000:0;T.curPar=usePar?par:null;
+  T.startAt=performance.now()+delay*1000;T.parAt=usePar?T.startAt+par*1000:0;T.curPar=usePar?par:null;T.win=T.rr&&T.rr.np?Math.max(1,parseFloat($('tWin').value)||5):0;T.winHit=false;
   if(T.ctx){beep(now+delay,2600,0.28);if(usePar){beep(now+delay+par,3300,0.12);beep(now+delay+par+0.16,3300,0.12)}}
   T.phase='timing';cancelAnimationFrame(T.raf);tick(run);
 }
@@ -761,13 +776,14 @@ function tick(run){
   if(run!==T.run||T.phase!=='timing')return;const n=performance.now();
   if(n<T.startAt)setState(CMD2);
   else if(T.parAt&&n>=T.parAt){$('tRead').textContent=f2((T.parAt-T.startAt)/1000);$('tRead').classList.add('hot');setState('Par');finishString(run,true,(T.parAt-T.startAt)/1000,true);return}
+  else if(T.win&&n>=T.startAt+T.win*1000){$('tRead').textContent=f2(T.win);setState('Rep done');T.winHit=true;finishString(run,true,T.win,false);return}
   else{const el=(n-T.startAt)/1000;$('tRead').textContent=f2(el);setState('Go');mirror();if(!T.parAt&&el>=30){finishString(run,true,30,false);return}}
   T.raf=requestAnimationFrame(()=>tick(run));
 }
 async function finishString(run,mayLoop,tm,atPar){
   T.phase='done';cancelAnimationFrame(T.raf);logString(tm,atPar);
   await wait(450);if(run!==T.run)return;
-  if(T.blockDone){T.blockDone=false;$('tLoop').checked=false;setState('Drill complete!');if(hasVoice())await say('Drill complete!');if(run!==T.run)return;resetBtn();T.phase='idle';setState('Drill complete! Rate the block.');mirror();return}
+  if(T.blockDone){const bd=T.blockDone;T.blockDone=false;$('tLoop').checked=false;const cmd=bd==='step'?'Step complete':bd==='drill'?'Drill completed':'Drill complete!';setState(cmd);if(hasVoice())await say(cmd);if(run!==T.run)return;resetBtn();T.phase='idle';setState(bd===true?'Drill complete! Rate the block.':cmd+'. Tap Clean or Miss for each rep, then Save step.');mirror();if(bd!==true&&S.prog===2)renderRR();return}
   if(hasVoice()){setState(CMD3);await say(CMD3);if(run!==T.run)return}
   if(mayLoop&&$('tLoop').checked){
     const rest=Math.max(1,parseFloat($('tRest').value)||5);setState('Next string in '+rest+' s');
@@ -776,7 +792,7 @@ async function finishString(run,mayLoop,tm,atPar){
 }
 function logString(tm,atPar){
   let day=null,i=-1;
-  if(T.rr){const s=rrSess(),n=T.rr.n;if(s)rrSd(s,n).sets++;addLog({ty:'set',prog:2,sid:s?s.id:null,n,k:T.rr.k,tm,atPar,par:T.curPar});save();if(S.prog===2&&!(document.activeElement&&document.activeElement.matches('textarea')))renderRR();renderLog();if(!$('rep').hidden)buildReport();return}
+  if(T.rr){const s=rrSess(),n=T.rr.n,k=T.rr.k,hit=atPar||T.winHit;T.winHit=false;let rn;if(s){const x=rrSd(s,n),L=RRD(n).L;x.sets++;if(hit&&!x.sv[k]&&x.ran[k]<L[k][1]){x.ran[k]++;rn=x.ran[k];if(x.ran[k]>=L[k][1])T.blockDone=L.every((st,j)=>x.ran[j]>=st[1]||x.sv[j])?'drill':'step'}}addLog({ty:'set',prog:2,sid:s?s.id:null,n,k,tm,atPar,par:T.curPar,rn});save();if(S.prog===2&&!(document.activeElement&&document.activeElement.matches('textarea')))renderRR();renderLog();if(!$('rep').hidden)buildReport();return}
   let cnt=false,left=null;
   if(T.for){[day,i]=T.for.split('-').map(Number);const t=dr(day,i),mm=isMatch(dayOf(day));t.sets++;
     if(T.free){if(mm||atPar){T.freeN=(T.freeN||0)+1;cnt='free'}}
@@ -785,7 +801,7 @@ function logString(tm,atPar){
   if(day===S.day&&!(document.activeElement&&document.activeElement.matches('textarea')))renderDay();
   renderLog();if(!$('rep').hidden&&day===S.day)buildReport();
 }
-function resetBtn(){$('tGo').textContent='Start';$('tGo').classList.remove('stop');mirror()}
+function resetBtn(){$('tGo').textContent='Start';$('tGo').classList.remove('stop');mirror();if(S.prog===2&&T.rr&&!(document.activeElement&&document.activeElement.matches('textarea')))renderRRDrill()}
 function stopAll(){T.run++;T.phase='idle';T.blockDone=false;cancelAnimationFrame(T.raf);clearTimeout(T.loopT);T.osc.forEach(o=>{try{o.stop()}catch(e){}});try{speechSynthesis.cancel()}catch(e){}resetBtn()}
 function toggle(){
   if(T.phase==='idle'){startRun();return}
@@ -862,7 +878,7 @@ const msg=t=>{$('bMsg').textContent=t};
 const COLS=['Record','Timestamp','Date','Time','Day','Drill #','Drill','Event','Event code','Par (s)','From par (s)','String time (s)','Ran to par','Match mode','Details','Note','Streak','Reps good','Reps failed','Sets','Complete','Par history','Setting','Value','Program','R&R drill','Step','Session','Extra','Reps left'];
 const rrState=()=>JSON.stringify({...S.rr,cur:S.rr.cur});
 const chunks=(str,n)=>{const o=[];for(let i=0;i<str.length;i+=n)o.push(str.slice(i,i+n));return o.length?o:['']};
-const extraOf=e=>{const o={};['plan','rot','done','of','auto','lbl','mode','st','dur','cnt','left','blk','free','fn'].forEach(k=>{if(e[k]!=null)o[k]=e[k]});return Object.keys(o).length?JSON.stringify(o):''};
+const extraOf=e=>{const o={};['plan','rot','done','of','auto','lbl','mode','st','dur','cnt','left','blk','free','fn','rn','c','mi'].forEach(k=>{if(e[k]!=null)o[k]=e[k]});return Object.keys(o).length?JSON.stringify(o):''};
 const crow=o=>COLS.map(c=>csvQ(o[c])).join(',');
 const hasData=t=>t.par!=null||t.ok||t.bad||t.sets||t.done||(t.note||'').trim()||(t.hist||[]).length;
 function toCSV(withState){
