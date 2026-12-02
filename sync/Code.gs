@@ -5,7 +5,7 @@
  * 2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  * 3. Copy the Web app URL (ends in /exec) and your key into the app's Sync section.
  */
-const SYNC_KEY = 'CHANGE-ME-to-your-own-secret';
+const SYNC_KEY = 'DeShawn-Johnson-Weekly-Workout-Tracker';
 
 const DATA_SHEET = '_sync_data';   // hidden: the app's full saved data, in chunks
 const LOG_SHEET = 'Activity log';  // readable copy of the activity log
