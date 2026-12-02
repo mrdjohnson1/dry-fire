@@ -99,6 +99,19 @@ dt{font-weight:600}dd{margin:0}
 .notes p{margin:0;max-width:68ch}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;align-items:center}
 .tools button{background:var(--steel2);color:#efe8da;border-color:#45484d}
+.syncbox{margin-top:14px;padding:18px;border:1px solid #45484d;border-radius:12px;background:#24262a}
+.syncbox .row{display:flex;flex-wrap:wrap;gap:12px}
+.syncbox .grow{flex:1 1 260px;display:grid;gap:4px}
+.syncbox label{color:#d9d2c3;font-size:14px}
+.syncbox input{width:100%;min-height:44px;border-radius:8px;padding:6px 10px;background:var(--steel2);color:#fff;border:1px solid #5a5d63}
+.syncbox input::placeholder{color:#9b968c}
+.systat{margin:10px 0 0;color:#ffcfb0;font-weight:500}
+.systat.err{color:#ff8a80}
+.sysetup{margin-top:12px}
+.sysetup summary{cursor:pointer;font-weight:600;color:#ffcfb0;min-height:44px;display:flex;align-items:center}
+.sysetup ol{padding-left:1.3em;max-width:70ch}
+.sysetup li{margin:6px 0}
+.sysetup code{background:var(--steel2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 .tools button#bApply,.tools button.pick{background:var(--red);border-color:var(--red);color:#fff}
 .restore{margin-top:16px;padding:18px;border:1px solid #45484d;border-radius:12px;background:#24262a}
 .restore p{color:#ffcfb0;font-weight:500}
@@ -124,6 +137,16 @@ footer{font-size:14px;color:var(--soft)}
 .lad button:disabled{opacity:.4;cursor:not-allowed}
 button.rstb{border-color:var(--red);color:var(--red)}
 button.rstb:disabled{border-color:var(--line);color:inherit}
+.prac{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;width:100%;border-top:1px solid #45484d;padding-top:10px}
+.prac .pf{display:inline-flex;align-items:center;gap:6px;color:inherit;font-size:15px}
+.prac input{width:5.2em}
+.cardtimer .prac input{background:var(--steel2);color:#fff;border-color:#5a5d63}
+.cardtimer .prac input::placeholder{color:#9b968c}
+.cardtimer .prac .lbl,.cardtimer .prac .pf{color:#d9d2c3}
+.drill .prac.rrp,.rrgrid .prac{border-top:1px solid var(--line);margin-top:4px}
+.prac .prow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;width:100%}
+.prac .prow .mirRead{font:700 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.prac.live{background:color-mix(in srgb,var(--red) 8%,transparent);border-radius:10px;padding:10px}
 .rateq{margin:0;font-weight:600;color:var(--red)}
 .ck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px 32px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;align-items:start}
 .ckl,.ckr{display:grid;gap:12px;align-content:start}
@@ -333,6 +356,30 @@ button.sm{min-height:40px;padding:6px 12px}
     <div class="tools" style="margin-top:6px"><button id="bApply" hidden>Restore this backup</button><button id="bCancel">Cancel</button></div>
   </div>
   <div id="resetBox" class="tools" hidden><span>Erase every par, rep, note, completed drill and day, and the activity log?</span><button id="bResetYes">Yes, erase</button><button id="bResetNo">Keep</button></div>
+  <h3 style="margin-top:36px" id="sync">Sync across devices (Google Sheets)</h3>
+  <p style="margin-top:6px">Keep the same data in your home-screen app, your phone's browser and your computer. Uses your own Google Sheet, so the data stays in your Google account. It syncs when the app opens, a few seconds after each change, and when you come back online. Changes made on two devices are merged.</p>
+  <div class="syncbox">
+    <div class="row">
+      <div class="grow"><label for="syUrl">Web app URL</label><input id="syUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></div>
+      <div class="grow"><label for="syKey">Sync key</label><input id="syKey" type="password" autocomplete="off" placeholder="the key you set in the script"></div>
+    </div>
+    <div class="tools" style="margin-top:12px"><button id="syConnect" class="pick">Connect and sync</button><button id="syNow">Sync now</button><button id="syShare">Copy connection for another device</button><button id="syOff">Disconnect</button></div>
+    <p id="syStat" class="systat" role="status"></p>
+    <details class="sysetup"><summary>Setup steps (about 10 minutes, once)</summary>
+      <ol>
+        <li>On a computer, go to sheets.google.com and create a blank spreadsheet. Name it something like Dry Fire Sync.</li>
+        <li>In that sheet, open Extensions, then Apps Script. Delete the sample code, then paste the sync script (Copy button below).</li>
+        <li>Near the top, replace <code>CHANGE-ME-to-your-own-secret</code> with your own sync key, such as a long phrase with no spaces. Click Save.</li>
+        <li>Click Deploy, then New deployment. Click the gear and choose Web app. Set Execute as: Me, and Who has access: Anyone. Click Deploy.</li>
+        <li>Click Authorize access and pick your Google account. If Google says the app isn't verified, click Advanced, then Go to the project. This is your own script.</li>
+        <li>Copy the Web app URL (it ends in /exec). Paste it and your key above, then tap Connect and sync.</li>
+        <li>On each other device (home-screen app, phone browser, computer browser), tap Copy connection for another device here, then paste it into the Web app URL box there and tap Connect and sync. Or type the URL and key.</li>
+      </ol>
+      <p>If you ever edit the script, use Deploy, Manage deployments, Edit, Version: New version, so the URL stays the same. Sync works in your GitHub app; the Claude preview link blocks outside connections. Your Sheet also gets a readable Activity log tab.</p>
+      <div class="tools"><button id="syCopy">Copy the sync script</button><span id="syCopyMsg" role="status"></span></div>
+      <textarea id="syCode" readonly aria-label="Sync script"></textarea>
+    </details>
+  </div>
 </div></section>
 </main>
 <footer class="band"><div class="wrap">Progress, notes and the activity log save in this browser only. Save a backup regularly so you can restore after a reinstall, a cleared browser or a new device. Always dry fire with an unloaded gun and no ammunition in the room.</div></footer>
@@ -346,7 +393,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let S={day:1,done:{},step:0.1,dr:{},log:[]};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object')S={...S,...v}}catch(e){}
 if(!Array.isArray(S.log))S.log=[];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+var syReady=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};if(syReady)syMark()};
 const $=id=>document.getElementById(id);
 const isMatch=d=>W[d.wi].mode==='Match Mode';
 const dayOf=n=>DAYS.find(x=>x.day===n)||DAYS[0];
@@ -364,7 +412,7 @@ function describe(e){
   const p=e.par!=null?' (par '+f2(e.par)+' s)':'';
   switch(e.ty){
     case'open':return'Opened the app';
-    case'set':return'Timer string: '+f2(e.tm)+' s'+(e.atPar?', ran to par':e.par!=null?', stopped before par':', stopped')+p+(e.cnt?', rep counted ('+e.left+' left)':e.free?', unlimited rep #'+e.fn:e.rn?', rep '+e.rn+' of the step':'');
+    case'set':return'Timer string: '+f2(e.tm)+' s'+(e.atPar?', ran to par':e.par!=null?', stopped before par':', stopped')+p+(e.cnt?', rep counted ('+e.left+' left)':e.free?(e.pmax?', practice rep '+e.fn+' of '+e.pmax:', unlimited rep #'+e.fn):e.rn?', rep '+e.rn+' of the step':'');
     case'ok':return(e.blk?'Drill rated '+(e.match?'clean':'successful'):(e.match?'Clean rep':'Successful rep'))+p;
     case'bad':return(e.rst?'Block reset after an unsuccessful rep, par kept':e.blk?'Drill rated '+(e.match?'make-up needed':'failed')+', par kept':(e.match?'Make-up or uncalled rep':'Failed rep'))+p;
     case'blkreset':return'Rep count reset';
@@ -412,8 +460,9 @@ function renderDay(){
     const t=dr(d.day,i);
     const lk=T.for===d.day+'-'+i,pips=`<div class="pips reps" aria-label="${t.left} of ${BLK} reps left">${Array.from({length:BLK},(_,k)=>`<i class="${k<BLK-t.left?'on':''}"></i>`).join('')}<span>${t.await?'Drill complete, rate it':t.left+' of '+BLK+' reps left'}</span></div>${m?'':`<div class="pips" aria-label="${t.streak} of 3 Successful in a row">${[0,1,2].map(k=>`<i class="${k<t.streak?'on':''}"></i>`).join('')}<span>${t.streak}/3 Successful in a row</span></div>`}`;
     const rate=t.await?`<p class="rateq">${m?'Drill complete. Were the reps clean?':'Drill complete. '+(t.streak===2?'One more Successful drops the par by '+f2(S.step)+' s.':'Successful counts toward 3 in a row; Failed restarts the count at '+f2(t.par)+' s.')}</p>`:'';
-    const ctl=`<div class="cardtimer${lk?' live':''}"><div><div class="mirRead${lk?'':' idle'}">${lk?esc($('tRead').textContent):(m?'0.00':t.par==null?'--':f2(t.par))}</div><div class="mirFree lbl"${lk&&T.free?'':' hidden'}>Unlimited reps: ${lk&&T.free?T.freeN:0}</div><div class="mirState lbl">${lk?esc($('tState').textContent):m?'No par: Stop after each rep to count it':t.par==null?'Set a par to start':'Par '+f2(t.par)+' s, auto repeat'}</div></div>
-      <div class="btns"><button class="go gosm mirGo" data-act="run" data-i="${i}" ${(!m&&t.par==null)||t.await?'disabled':''}>${lk&&T.phase!=='idle'?'Stop':'Start '+BLK+' reps'}</button><button class="mirFreeBtn" data-act="free" data-i="${i}" ${!m&&t.par==null?'disabled':''}>${lk&&T.free&&T.phase!=='idle'?'Stop':'Unlimited reps'}</button><button data-act="time" data-i="${i}">Open full timer</button><button data-act="clock" data-i="${i}" class="mirCkBtn">${C.run?'Session timer '+esc($('ckRead').textContent):'Start session timer'}</button></div></div>`;
+    const ctl=`<div class="cardtimer${lk?' live':''}"><div><div class="mirRead${lk?'':' idle'}">${lk?esc($('tRead').textContent):(m?'0.00':t.par==null?'--':f2(t.par))}</div><div class="mirFree lbl"${lk&&T.free?'':' hidden'}>${lk&&T.free?freeLbl():''}</div><div class="mirState lbl">${lk?esc($('tState').textContent):m?'No par: Stop after each rep to count it':t.par==null?'Set a par to start':'Par '+f2(t.par)+' s, auto repeat'}</div></div>
+      <div class="btns"><button class="go gosm mirGo" data-act="run" data-i="${i}" ${(!m&&t.par==null)||t.await?'disabled':''}>${lk&&T.phase!=='idle'&&!T.free?'Stop':'Start '+BLK+' reps'}</button><button class="mirFreeBtn" data-act="free" data-i="${i}" ${!m&&t.par==null?'disabled':''}>${lk&&unlRun()?'Stop':'Unlimited reps'}</button><button data-act="time" data-i="${i}">Open full timer</button><button data-act="clock" data-i="${i}" class="mirCkBtn">${C.run?'Session timer '+esc($('ckRead').textContent):'Start session timer'}</button></div>
+      <div class="prac"><span class="lbl">Practice set (par never changes):</span><label class="pf"><input id="pp${i}" type="number" step="0.05" min="0.1" value="${m||t.par==null?'':f2(t.par)}" ${m?'disabled placeholder="no par"':'placeholder="par"'} aria-label="Practice par in seconds"> s</label><label class="pf">&times; <input id="pn${i}" type="number" min="1" max="200" step="1" value="${S.pracN||10}" aria-label="Practice reps"> reps</label><button class="mirPracBtn" data-act="prac" data-i="${i}">${lk&&pracRun()?'Stop':'Start set'}</button></div></div>`;
     const track=m?`${ctl}${pips}${rate}<div class="par"><div class="v">${t.ok}<small> clean blocks</small></div><div class="v">${t.bad}<small> make-up</small></div><div class="v">${t.sets}<small> strings</small></div></div>
       <div class="btns"><button class="yes" data-act="ok" data-i="${i}" ${t.await?'':'disabled'}>Clean block</button><button data-act="bad" data-i="${i}" ${t.await?'':'disabled'}>Make-up needed</button><button data-act="undo" data-i="${i}" ${t.undo.length?'':'disabled'}>Undo</button><button class="rstb" data-act="rreset" data-i="${i}" ${t.left===BLK&&!t.await&&!(lk&&T.phase!=='idle'&&!T.free)?'disabled':''}>Reset block</button></div>`
     :`<div class="par"><div><label for="par${i}" style="font-size:14px;color:var(--soft)">Current par</label><div class="v">${t.par==null?'<small>not set</small>':f2(t.par)+'<small> s</small>'}</div></div>
@@ -453,10 +502,15 @@ document.addEventListener('click',e=>{
     if(!m){t.streak++;if(t.streak>=3){const np=Math.max(0.1,Math.round((t.par-S.step)*100)/100);msg='3 Successful in a row. Par dropped from '+f2(t.par)+' to '+f2(np)+' s.';L({ty:'pardrop',from:t.par,par:np,blk:true});t.par=np;t.hist.push(np);t.streak=0;if(T.for===d.day+'-'+i)$('tPar').value=f2(np)}else msg=t.streak+' of 3 Successful in a row. Run the drill again at '+f2(t.par)+' s.'}else msg='Clean reps logged. Next '+BLK+' reps are ready.'}
   else if(act==='bad'){if(!t.await)return;snap();t.bad++;t.streak=0;L({ty:'bad',par:m?null:t.par,match:m,blk:true});t.left=BLK;t.await=false;msg=m?'Logged. Run another '+BLK+'.':'Count reset to 0 of 3. Run the drill again at '+f2(t.par)+' s.'}
   else if(act==='rreset'){if(T.for===d.day+'-'+i&&T.phase!=='idle'&&!T.free){stopAll();setState('Block reset')}snap();t.bad++;t.streak=0;t.left=BLK;t.await=false;L({ty:'bad',par:m?null:t.par,match:m,blk:true,rst:true});msg=m?'Block reset. Run '+BLK+' fresh reps.':'Block reset, count back to 0 of 3. Par stays at '+f2(t.par)+' s. Tap Start '+BLK+' reps.'}
-  else if(act==='run'){if(T.for===d.day+'-'+i&&T.phase!=='idle'){stopAll();setState('Stopped');renderDay();return}
+  else if(act==='run'){if(T.for===d.day+'-'+i&&T.phase!=='idle'&&!T.free){stopAll();setState('Stopped');renderDay();return}
     if(t.await||(!m&&t.par==null))return;if(T.phase!=='idle')stopAll();loadTimer(d,i,true);$('tLoop').checked=true;startRun(true);renderDay();return}
+  else if(act==='prac'){if(T.for===d.day+'-'+i&&pracRun()){const n=T.freeN||0;stopAll();setState('Stopped after '+n+(n===1?' rep':' reps'));renderDay();return}
+    const pp=m?null:parseFloat($('pp'+i).value),pn=parseInt($('pn'+i).value);
+    if(!m&&!(pp>0)){msg='Enter a practice par above 0.'}else if(!(pn>=1&&pn<=200)){msg='Enter 1 to 200 reps.'}
+    else{S.pracN=pn;save();if(T.phase!=='idle')stopAll();loadTimer(d,i,true);T.free=true;T.freeN=0;T.freeMax=pn;if(!m){$('tPar').value=f2(pp);$('tUsePar').checked=true}
+      $('tFor').textContent='Day '+d.day+': '+x0name(d,i)+', practice set of '+pn+(m?'':' at '+f2(pp)+' s');$('tLoop').checked=true;startRun(true);renderDay();return}}
   else if(act==='free'){if(T.for===d.day+'-'+i&&T.free&&T.phase!=='idle'){const n=T.freeN||0;stopAll();setState('Stopped after '+n+(n===1?' rep':' reps'));renderDay();return}
-    if(!m&&t.par==null)return;if(T.phase!=='idle')stopAll();loadTimer(d,i,true);T.free=true;T.freeN=0;$('tLoop').checked=true;startRun(true);renderDay();return}
+    if(!m&&t.par==null)return;if(T.phase!=='idle')stopAll();loadTimer(d,i,true);T.free=true;T.freeN=0;T.freeMax=0;$('tLoop').checked=true;startRun(true);renderDay();return}
   else if(act==='clock'){if(!C.run){C.label='Dry fire session';ckSave();$('ckGo').onclick()}else $('ckBox').scrollIntoView({behavior:'smooth',block:'center'});renderDay();return}
   else if(act==='undo'){const u=t.undo.pop();if(u){Object.assign(t,JSON.parse(u));L({ty:'undo'})}msg='Undone.'}
   else if(act==='done'){t.done=!t.done;L({ty:t.done?'dDone':'dOpen'});
@@ -508,7 +562,7 @@ function drillStats(day,i){
   const E=S.log.filter(e=>e.day===day&&e.i===i),sets=E.filter(e=>e.ty==='set'),t=dr(day,i);
   const pars=E.filter(e=>e.ty==='parset'||e.ty==='pardrop').map(e=>e.par);
   const best=sets.length?Math.min(...sets.filter(s=>!s.atPar).map(s=>s.tm).concat(Infinity)):Infinity;
-  return{t,sets,ok:E.filter(e=>e.ty==='ok').length,bad:E.filter(e=>e.ty==='bad').length,drops:E.filter(e=>e.ty==='pardrop').length,first:pars[0]??t.par,best}
+  return{t,sets,ok:t.ok,bad:t.bad,drops:parSegs(day,i).filter(g=>g.how.startsWith('dropped')).length,first:(parSegs(day,i)[0]||{}).par??t.par,best}
 }
 const fTs=ts=>fDate(ts)+' '+dt(ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',second:'2-digit'});
 const hms=ms=>{const t=Math.max(0,Math.round(ms/1000)),z=n=>String(n).padStart(2,'0');return z(Math.floor(t/3600))+':'+z(Math.floor(t%3600/60))+':'+z(t%60)};
@@ -520,6 +574,37 @@ function dayTimes(day){
   return{first,dr,dayDone,total:first!=null&&dayDone!=null&&dayDone>=first?dayDone-first:null};
 }
 const dr0=(day,i)=>dr(day,i).done;
+/* reps and ratings at each par */
+function parSegs(day,i){
+  const L=S.log.filter(e=>e.day===day&&e.i===i&&e.prog!==2),segs=[],stack=[];let cur=null;
+  const mk=(par,how,ts)=>{const g={par,how,ts,reps:0,ok:0,bad:0,gone:false};segs.push(g);return g};
+  L.forEach(e=>{
+    if(e.ty==='parset'){const prev=cur;cur=mk(e.par,!prev?'first par set':e.par>prev.par?'manual increase':e.par<prev.par?'manual decrease':'par re-entered',e.ts);stack.push({seg:cur,prev})}
+    else if(e.ty==='pardrop'){const prev=cur;cur=mk(e.par,'dropped after 3 Successful in a row',e.ts);const top=stack[stack.length-1];if(top&&top.r)top.drop={seg:cur,prev};else stack.push({seg:cur,prev})}
+    else if(e.ty==='set'&&e.cnt){if(!cur)cur=mk(e.par,'first par set',e.ts);cur.reps++}
+    else if(e.ty==='ok'||e.ty==='bad'){if(!cur&&e.par!=null)cur=mk(e.par,'first par set',e.ts);if(cur){cur[e.ty]++;stack.push({r:e.ty,seg:cur})}}
+    else if(e.ty==='blkreset')stack.push({})
+    else if(e.ty==='undo'){const x=stack.pop();if(!x)return;if(x.drop){x.drop.seg.gone=true;cur=x.drop.prev}if(x.r)x.seg[x.r]--;else if(x.seg){x.seg.gone=true;cur=x.prev}}
+  });
+  return segs.filter(g=>!g.gone&&g.par!=null);
+}
+const segTxt=g=>f2(g.par)+' s ('+g.how+'): '+(g.reps+g.ok+g.bad===0?'0 reps, 0 blocks':g.reps+(g.reps===1?' rep, ':' reps, ')+g.ok+' Successful, '+g.bad+' Failed');
+function rrParSegs(s,n){
+  const inS=e=>e.sid===s.id||(e.ty==='base'&&e.ts>=s.ts&&(!s.end||e.ts<=s.end));
+  const E=S.log.filter(e=>e.prog===2&&e.n===n&&inS(e)).sort((a,b)=>a.ts-b.ts),d=RRD(n);
+  const before=rrBaseList(n).filter(b=>b.ts<s.ts),segs=[];
+  const mk=(base,how)=>{const g={base,how,st:{}};segs.push(g);return g};
+  let cur=mk(before.length?before[before.length-1].v:null,'at session start');const rat=[];
+  const sk=(g,k,par)=>g.st[k]||(g.st[k]={ran:0,c:0,m:0,par});
+  E.forEach(e=>{
+    if(e.ty==='base'){const prev=cur.base;cur=mk(e.par,prev==null?'first baseline recorded':e.par>prev?'manual increase':e.par<prev?'manual decrease':'baseline re-entered')}
+    else if(e.ty==='set'&&e.rn&&e.k>=0)sk(cur,e.k,e.par).ran++;
+    else if(e.ty==='rrok'||e.ty==='rrmiss'){const o=sk(cur,e.k,e.par);o[e.ty==='rrok'?'c':'m']++;rat.push({o,f:e.ty==='rrok'?'c':'m',k:e.k})}
+    else if(e.ty==='rrundo'&&(e.u==='o'||e.u==='m'||e.u==null)){for(let j=rat.length-1;j>=0;j--)if(rat[j].k===e.k&&(e.u==null||rat[j].f===(e.u==='o'?'c':'m'))){rat[j].o[rat[j].f]--;rat.splice(j,1);break}}
+  });
+  return segs.filter((g,j)=>j>0||g.base!=null||Object.keys(g.st).length).map(g=>({...g,tot:Object.values(g.st).reduce((a,o)=>[a[0]+o.ran,a[1]+o.c,a[2]+o.m],[0,0,0])}));
+}
+const rrSegTxt=g=>'Baseline '+(g.base==null?'not set':f2(g.base)+' s')+' ('+g.how+'): '+(g.tot[0]+g.tot[1]+g.tot[2]===0?'0 reps':g.tot[0]+(g.tot[0]===1?' rep run, ':' reps run, ')+g.tot[1]+' clean, '+g.tot[2]+' missed');
 function buildReport(){
   if(S.prog===2){$('repTxt').value=buildRRReport(repFmt);syncRep();document.querySelectorAll('[data-fmt]').forEach(b=>b.classList.toggle('on',b.dataset.fmt===repFmt));const s=rrLast();$('repHead').textContent=s?'Session report, '+fDate(s.ts):'Session report';return}
   const d=dayOf(S.day),w=W[d.wi],m=isMatch(d),E=S.log.filter(e=>e.day===d.day&&e.ty!=='open');
@@ -534,12 +619,13 @@ function buildReport(){
       l+=' '+s.sets.length+(s.sets.length===1?' set':' sets')+(s.best<Infinity?' (best '+f2(s.best)+' s)':'')+'.';
       l+=m?' Reps '+s.ok+' clean, '+s.bad+' make-up.':' Reps '+s.ok+' good, '+s.bad+' failed.';
       if(tm.dr[i].done!=null)l+=' Drill complete '+fTs(tm.dr[i].done)+'.';
-      out.push(l);if(s.t.note.trim())out.push('Note: '+s.t.note.trim().replace(/\s+/g,' '))});
+      out.push(l);if(!m){const sg=parSegs(d.day,i);if(sg.length)out.push('Reps at each par: '+sg.map(segTxt).join('; ')+'.')}if(s.t.note.trim())out.push('Note: '+s.t.note.trim().replace(/\s+/g,' '))});
     out.push('Day '+d.day+': '+(tm.dayDone!=null?'complete '+fTs(tm.dayDone)+'.'+(tm.total!=null?' Total time '+hms(tm.total)+'.':''):S.done[d.day]?'complete.':'not complete.'),'Demo: '+d.video);
   }else{
     const tm=dayTimes(d.day);
     out=['Subject: Dry Fire Program Day '+d.day+' report','','Dry Fire Program: Competence','Day '+d.day+', '+w.title+(w.focus?': '+w.focus:'')+' ('+w.mode+')','Dates trained: '+(dates.join(', ')||'No activity logged yet'),'First rep of the day: '+(tm.first!=null?fTs(tm.first):'No timed rep yet'),'Day complete: '+(tm.dayDone!=null?fTs(tm.dayDone):'Not yet'),'Total time (first rep to day complete): '+(tm.total!=null?hms(tm.total):'Not available until the day is complete'),'Day status: '+(S.done[d.day]?'Complete':'Not complete'),'Demo video: '+d.video];
     d.drills.forEach((x,i)=>{const s=st[i];out.push('','DRILL '+(i+1)+': '+x.name,'Status: '+(s.t.done?'Complete':'Not complete'),'First rep: '+(tm.dr[i].first!=null?fTs(tm.dr[i].first):'None timed'),'Drill complete: '+(tm.dr[i].done!=null?fTs(tm.dr[i].done):'Not yet'),'Setup: '+(x.setup||''),'Start: '+(x.start||''),'Procedure: '+(x.procedure||''));
+      if(!m){const sg=parSegs(d.day,i);if(sg.length){out.push('Reps at each par (in order):');sg.forEach(g=>out.push('  '+fTs(g.ts)+'  '+segTxt(g)))}}
       if(m)out.push('Par: none (Match Mode)');else out.push('Par: '+(s.t.par==null?'not set':(s.first!=null&&s.first!==s.t.par?'started '+f2(s.first)+' s, now '+f2(s.t.par)+' s, dropped '+s.drops+(s.drops===1?' time':' times'):f2(s.t.par)+' s')));
       out.push('Sets (timer strings): '+s.sets.length);
       if(s.sets.length)out.push('String times: '+s.sets.map(z=>f2(z.tm)+(z.atPar?' (ran to par)':'')).join(', '));
@@ -678,6 +764,10 @@ function renderRRDrill(){
   </article>
   <article class="drill"><div class="dtop"><h3>Rep ladder</h3><span class="hist">${tot[0]} clean, ${tot[1]} missed, ${x?x.sets:0} ${x&&x.sets===1?'set':'sets'} timed</span></div>
     <div class="scroll"><table class="lad"><thead><tr><th>Step</th><th>Par</th><th>Reps</th><th>Log</th></tr></thead><tbody>${ladder}</tbody></table></div>
+    <div class="prac${T.rr&&T.rr.n===n&&T.rr.k===-1?' live':''}"><span class="lbl">Practice set at any par (ladder and baseline never change):</span>
+      <label class="pf"><input id="rpp" type="number" step="0.05" min="0.1" value="${b==null?'':f2(b)}" placeholder="no par" aria-label="Practice par in seconds"> s</label><label class="pf">&times; <input id="rpn" type="number" min="1" max="200" step="1" value="${S.pracN||10}" aria-label="Practice reps"> reps</label>
+      <button class="mirPracBtn" data-rrs="prac">${T.rr&&T.rr.n===n&&T.rr.k===-1&&pracRun()?'Stop':'Start set'}</button><button class="mirFreeBtn" data-rrs="unl">${T.rr&&T.rr.n===n&&T.rr.k===-1&&unlRun()?'Stop':'Unlimited reps'}</button>
+      <div class="prow"><span class="mirRead">${T.rr&&T.rr.n===n&&T.rr.k===-1?esc($('tRead').textContent):'0.00'}</span><span class="mirFree lbl"${T.rr&&T.rr.n===n&&T.rr.k===-1&&T.free?'':' hidden'}>${T.free?freeLbl():''}</span><span class="mirState lbl">${T.rr&&T.rr.n===n&&T.rr.k===-1?esc($('tState').textContent):'Leave par empty for start beep only, ended by the no-par rep window.'}</span></div></div>
     <div class="btns"><button data-rrs="undo" ${x&&x.hist.length?'':'disabled'}>Undo last entry</button><span class="lbl">Run plays the step's reps back to back. When they finish, tap Clean or Miss for each rep, then Save step. Reset step starts the step over at the same par.</span></div>
     <div class="notebox"><label for="rrNote">Session notes for this drill</label><textarea id="rrNote" rows="3" ${s?'':'disabled'} placeholder="${s?'What you saw, gear changes, what to fix next':'Start a session to add notes'}">${esc(x?x.note:'')}</textarea><small id="rrNs"></small></div>
   </article></div>`;
@@ -686,7 +776,7 @@ function renderRR(){renderRRPanel();renderRRDrill()}
 function rrGo(n,scroll){S.rr.view=n;save();renderRR();renderLog();try{history.replaceState(null,'','#rr-'+n)}catch(e){}if(scroll)$('rrSec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function rrLoadTimer(n,k,stay){
   const d=RRD(n),st=d.L[k],p=stepPar(n,st),np=typeof st[0]!=='number';
-  if(!stay&&T.phase!=='idle')stopAll();T.for=null;T.free=false;T.rr={n,k,np};
+  if(!stay&&T.phase!=='idle')stopAll();T.for=null;T.free=false;T.freeMax=0;T.rr={n,k,np};
   let note='';
   if(np){$('tUsePar').checked=false;note=' (start beep only, '+(parseFloat($('tWin').value)||5)+' s rep window)'}
   else if(p!=null){$('tUsePar').checked=true;$('tPar').value=f2(p)}
@@ -702,6 +792,16 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-rrs]');if(!a)return;
   const n=S.rr.view,d=RRD(n),s=rrSess(),act=a.dataset.rrs,k=+a.dataset.k;
   if(act==='time'){rrLoadTimer(n,k);return}
+  if(act==='prac'||act==='unl'){const mine=T.rr&&T.rr.n===n&&T.rr.k===-1;
+    if(mine&&T.free&&T.phase!=='idle'&&((act==='prac')===!!T.freeMax)){const c=T.freeN||0;stopAll();setState('Stopped after '+c+(c===1?' rep':' reps'));renderRR();return}
+    const pv=$('rpp').value.trim(),pp=pv===''?null:parseFloat(pv),pn=act==='prac'?parseInt($('rpn').value):0;
+    if(pp!=null&&!(pp>0)){$('rrFl').textContent='Enter a par above 0, or leave it empty for start beep only.';return}
+    if(act==='prac'&&!(pn>=1&&pn<=200)){$('rrFl').textContent='Enter 1 to 200 reps.';return}
+    if(act==='prac'){S.pracN=pn;save()}
+    if(T.phase!=='idle')stopAll();T.for=null;T.free=true;T.freeN=0;T.freeMax=pn;T.rr={n,k:-1,np:pp==null};
+    if(pp!=null){$('tPar').value=f2(pp);$('tUsePar').checked=true}else $('tUsePar').checked=false;
+    $('tFor').textContent='R&R '+n+': '+d.name+', '+(pn?'practice set of '+pn:'unlimited reps')+(pp!=null?' at '+f2(pp)+' s':', start beep only');$('tManual').hidden=false;
+    $('tLoop').checked=true;startRun(true);renderRR();return}
   if(!s){if($('rrFl'))$('rrFl').textContent='Start a session first.';return}const x=rrSd(s,n);let fl='';const st=d.L[k];
   if(act==='run'){if(T.rr&&T.rr.n===n&&T.rr.k===k&&T.phase!=='idle'){stopAll();setState('Stopped');renderRR();return}
     if(x.sv[k]||x.ran[k]>=st[1])return;if(T.phase!=='idle')stopAll();rrLoadTimer(n,k,true);$('tLoop').checked=true;startRun(true);renderRR();return}
@@ -713,7 +813,7 @@ document.addEventListener('click',e=>{
     let nk=d.L.findIndex((t,j)=>j>k&&!x.sv[j]);if(nk<0)nk=d.L.findIndex((t,j)=>!x.sv[j]);
     if(nk>=0){rrLoadTimer(n,nk,true);fl='Step saved. Next: '+stepLabel(d,d.L[nk])+'. Tap Run when ready.'}
     else{if(!x.done){x.done=true;addLog({ty:'rrDone',prog:2,sid:s.id,n,auto:true})}fl='All steps saved. Drill marked done.'}}
-  else if(act==='undo'){const h=x.hist.pop();if(h){const[kk,t,a1,a2,a3]=h.split(':');if(t==='r'){x.ran[+kk]=+a1;x.reps[+kk]=[+a2,+a3]}else if(t==='s'){x.sv[+kk]=false;if(x.done&&!rrDrillFull(n,x)){x.done=false}}else x.reps[+kk][t==='o'?0:1]--;addLog({ty:'rrundo',prog:2,sid:s.id,n,k:+kk});fl='Undone.'}}
+  else if(act==='undo'){const h=x.hist.pop();if(h){const[kk,t,a1,a2,a3]=h.split(':');if(t==='r'){x.ran[+kk]=+a1;x.reps[+kk]=[+a2,+a3]}else if(t==='s'){x.sv[+kk]=false;if(x.done&&!rrDrillFull(n,x)){x.done=false}}else x.reps[+kk][t==='o'?0:1]--;addLog({ty:'rrundo',prog:2,sid:s.id,n,k:+kk,u:t});fl='Undone.'}}
   save();renderRR();renderLog();if(!$('rep').hidden)buildReport();if(fl&&$('rrFl'))$('rrFl').textContent=fl;
 });
 document.addEventListener('click',e=>{
@@ -746,14 +846,16 @@ function buildRRReport(fmt){
   const done=s.list.filter(n=>s.d[n]&&s.d[n].done);const notDone=s.list.filter(n=>!(s.d[n]&&s.d[n].done));
   if(fmt==='text'){
     const o=['Dry Fire R&R session ('+planTxt+')',when,'First rep: '+(tm.first!=null?fTs(tm.first):'no rep yet'),'Drills done: '+done.length+' of '+s.list.length];
-    act.forEach(n=>{const t=rrStats(s,n),b=rrBase(n);o.push(n+') '+RRD(n).name+': '+(t.x.done?'done':'not done')+'.'+(b!=null?' Baseline '+f2(b)+' s.':'')+' '+t.tot[0]+' clean, '+t.tot[1]+' missed.'+(t.x.sets?' '+t.x.sets+(t.x.sets===1?' set':' sets')+(t.best!=null?' (best '+f2(t.best)+' s)':'')+'.':'')+(tm.drill(n).done!=null?' Drill complete '+fTs(tm.drill(n).done)+'.':''));if(t.x.note.trim())o.push('Note: '+t.x.note.trim().replace(/\s+/g,' '))});
+    act.forEach(n=>{const t=rrStats(s,n),b=rrBase(n);o.push(n+') '+RRD(n).name+': '+(t.x.done?'done':'not done')+'.'+(b!=null?' Baseline '+f2(b)+' s.':'')+' '+t.tot[0]+' clean, '+t.tot[1]+' missed.'+(t.x.sets?' '+t.x.sets+(t.x.sets===1?' set':' sets')+(t.best!=null?' (best '+f2(t.best)+' s)':'')+'.':'')+(tm.drill(n).done!=null?' Drill complete '+fTs(tm.drill(n).done)+'.':''));{const sg=rrParSegs(s,n);if(sg.length>1||sg.some(g=>g.how!=='at session start'))o.push('Reps at each baseline: '+sg.map(rrSegTxt).join('; ')+'.')}if(t.x.note.trim())o.push('Note: '+t.x.note.trim().replace(/\s+/g,' '))});
     if(notDone.length)o.push('Not done: '+notDone.join(', '));
     o.push('Session: '+(tm.end!=null?'complete '+fTs(tm.end)+'.'+(tm.total!=null?' Total time '+hms(tm.total)+'.':''):'in progress.'));
     return o.join('\n');
   }
   const o=['Subject: Dry Fire R&R session report, '+fDate(s.ts),'','Refinement and Repetition dry fire session','Plan: '+planTxt,'When: '+when,'First rep of the session: '+(tm.first!=null?fTs(tm.first):'No rep yet'),'Session complete: '+(tm.end!=null?fTs(tm.end):'Not yet (tap Finish session)'),'Total time (first rep to session complete): '+(tm.total!=null?hms(tm.total):'Not available until the session is finished'),'Drills done: '+done.length+' of '+s.list.length+(notDone.length?' (not done: '+notDone.join(', ')+')':'')];
   act.forEach(n=>{const d=RRD(n),t=rrStats(s,n),b=rrBase(n);const dt2=tm.drill(n);o.push('','DRILL '+n+': '+d.name,'Status: '+(t.x.done?'Done':'Not done'),'First rep: '+(dt2.first!=null?fTs(dt2.first):'None'),'Drill complete: '+(dt2.done!=null?fTs(dt2.done):'Not yet'),'Baseline: '+(b==null?'not set':f2(b)+' s'));
-    d.L.forEach((st,k)=>{const r=t.x.reps[k];if(r[0]+r[1])o.push('  '+stepLabel(d,st)+(stepPar(n,st)!=null?' ('+f2(stepPar(n,st))+' s)':'')+': '+r[0]+' clean, '+r[1]+' missed')});
+    {const sg=rrParSegs(s,n);if(sg.length){o.push('Reps at each par (in order):');sg.forEach(g=>{o.push('  '+rrSegTxt(g));Object.keys(g.st).map(Number).sort((a,b)=>a-b).forEach(k=>{const q=g.st[k];o.push('    '+stepLabel(d,d.L[k])+(q.par!=null?' at '+f2(q.par)+' s':'')+': '+q.ran+' run, '+q.c+' clean, '+q.m+' missed')})})}}
+    if(d.L.some((st,k)=>t.x.reps[k][0]+t.x.reps[k][1]))o.push('Totals by step:');
+    d.L.forEach((st,k)=>{const r=t.x.reps[k];if(r[0]+r[1])o.push('  '+stepLabel(d,st)+': '+r[0]+' clean, '+r[1]+' missed')});
     o.push('Reps: '+t.tot[0]+' clean, '+t.tot[1]+' missed','Sets timed: '+t.x.sets+(t.sets.length?' ('+t.sets.map(z=>f2(z.tm)+(z.atPar?' to par':'')).join(', ')+')':''),'Notes: '+(t.x.note.trim()||'None'))});
   o.push('','Sent from the Dry Fire Programs app.');
   return o.join('\n');
@@ -762,8 +864,9 @@ function buildRRReport(fmt){
 /* timer */
 const T={phase:'idle',run:0,for:null,rr:null,ctx:null,raf:0,startAt:0,parAt:0,loopT:0,osc:[]};
 const CMD1='Are you ready?',CMD2='Standby',CMD3='Make ready for your next string!';
+const x0name=(d,i)=>d.drills[i].name;
 function loadTimer(d,i,stay){
-  const t=dr(d.day,i),x=d.drills[i];T.for=d.day+'-'+i;T.rr=null;T.free=false;
+  const t=dr(d.day,i),x=d.drills[i];T.for=d.day+'-'+i;T.rr=null;T.free=false;T.freeMax=0;
   const m=isMatch(d);$('tUsePar').checked=!m&&t.par!=null;if(t.par!=null)$('tPar').value=f2(t.par);
   $('tFor').textContent='Day '+d.day+': '+x.name+(m?' (no par)':'');$('tManual').hidden=false;
   if(stay)return;
@@ -780,7 +883,9 @@ function say(text){return new Promise(res=>{
 })}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const setState=t=>{$('tState').textContent=t;mirror()};
-function mirror(){const r=$('tRead').textContent,st=$('tState').textContent,hot=$('tRead').classList.contains('hot');document.querySelectorAll('.mirRead').forEach(el=>{el.textContent=r;el.classList.toggle('hot',hot)});document.querySelectorAll('.mirState').forEach(el=>el.textContent=st);document.querySelectorAll('.mirGo').forEach(el=>el.textContent=T.phase==='idle'?'Start '+BLK+' reps':'Stop');document.querySelectorAll('.mirFreeBtn').forEach(el=>el.textContent=T.free&&T.phase!=='idle'?'Stop':'Unlimited reps');document.querySelectorAll('.mirFree').forEach(el=>{el.hidden=!T.free;el.textContent='Unlimited reps: '+(T.freeN||0)})}
+const freeLbl=()=>T.freeMax?'Practice set: '+(T.freeN||0)+' of '+T.freeMax+' reps':'Unlimited reps: '+(T.freeN||0);
+const pracRun=()=>T.free&&T.freeMax&&T.phase!=='idle',unlRun=()=>T.free&&!T.freeMax&&T.phase!=='idle';
+function mirror(){const r=$('tRead').textContent,st=$('tState').textContent,hot=$('tRead').classList.contains('hot');document.querySelectorAll('.live .mirRead').forEach(el=>{el.textContent=r;el.classList.toggle('hot',hot)});document.querySelectorAll('.live .mirState').forEach(el=>el.textContent=st);document.querySelectorAll('.live .mirGo').forEach(el=>el.textContent=T.phase!=='idle'&&!T.free?'Stop':'Start '+BLK+' reps');document.querySelectorAll('.live .mirFreeBtn').forEach(el=>el.textContent=unlRun()?'Stop':'Unlimited reps');document.querySelectorAll('.live .mirPracBtn').forEach(el=>el.textContent=pracRun()?'Stop':'Start set');document.querySelectorAll('.live .mirFree').forEach(el=>{el.hidden=!T.free;el.textContent=freeLbl()})}
 async function startRun(fresh){
   try{if(!T.ctx)T.ctx=new (window.AudioContext||window.webkitAudioContext)();T.ctx.resume&&T.ctx.resume()}catch(e){T.ctx=null}
   try{speechSynthesis.cancel()}catch(e){}
@@ -815,7 +920,7 @@ function tick(run){
 async function finishString(run,mayLoop,tm,atPar){
   T.phase='done';cancelAnimationFrame(T.raf);logString(tm,atPar);
   await wait(450);if(run!==T.run)return;
-  if(T.blockDone){const bd=T.blockDone;T.blockDone=false;$('tLoop').checked=false;const cmd=bd==='step'?'Step complete':bd==='drill'?'Drill completed':'Drill complete!';setState(cmd);if(hasVoice())await say(cmd);if(run!==T.run)return;resetBtn();T.phase='idle';setState(bd===true?'Drill complete! Rate the block.':cmd+'. Tap Clean or Miss for each rep, then Save step.');mirror();if(bd!==true&&S.prog===2)renderRR();return}
+  if(T.blockDone){const bd=T.blockDone;T.blockDone=false;$('tLoop').checked=false;const cmd=bd==='set'?'Set complete':bd==='step'?'Step complete':bd==='drill'?'Drill completed':'Drill complete!';setState(cmd);if(hasVoice())await say(cmd);if(run!==T.run)return;resetBtn();T.phase='idle';setState(bd===true?'Drill complete! Rate the block.':bd==='set'?'Set complete: '+T.freeN+(T.freeN===1?' rep':' reps')+'.':cmd+'. Tap Clean or Miss for each rep, then Save step.');mirror();if(bd==='set'){if(S.prog===2)renderRR();else renderDay()}else if(bd!==true&&S.prog===2)renderRR();return}
   if(hasVoice()){setState(CMD3);await say(CMD3);if(run!==T.run)return}
   if(mayLoop&&$('tLoop').checked){
     const rest=Math.max(1,parseFloat($('tRest').value)||5);setState('Next string in '+rest+' s');
@@ -824,12 +929,15 @@ async function finishString(run,mayLoop,tm,atPar){
 }
 function logString(tm,atPar){
   let day=null,i=-1;
+  if(T.rr&&T.free){const s=rrSess(),n=T.rr.n,hit=atPar||T.winHit;T.winHit=false;
+    if(hit){T.freeN=(T.freeN||0)+1;if(T.freeMax&&T.freeN>=T.freeMax)T.blockDone='set'}
+    addLog({ty:'set',prog:2,sid:s?s.id:null,n,tm,atPar,par:T.curPar,free:hit||undefined,fn:hit?T.freeN:undefined,pmax:hit&&T.freeMax?T.freeMax:undefined});save();mirror();renderLog();return}
   if(T.rr){const s=rrSess(),n=T.rr.n,k=T.rr.k,hit=atPar||T.winHit;T.winHit=false;let rn;if(s){const x=rrSd(s,n),L=RRD(n).L;x.sets++;if(hit&&!x.sv[k]&&x.ran[k]<L[k][1]){x.ran[k]++;rn=x.ran[k];if(x.ran[k]>=L[k][1])T.blockDone=L.every((st,j)=>x.ran[j]>=st[1]||x.sv[j])?'drill':'step'}}addLog({ty:'set',prog:2,sid:s?s.id:null,n,k,tm,atPar,par:T.curPar,rn});save();if(S.prog===2&&!(document.activeElement&&document.activeElement.matches('textarea')))renderRR();renderLog();if(!$('rep').hidden)buildReport();return}
   let cnt=false,left=null;
   if(T.for){[day,i]=T.for.split('-').map(Number);const t=dr(day,i),mm=isMatch(dayOf(day));t.sets++;
-    if(T.free){if(mm||atPar){T.freeN=(T.freeN||0)+1;cnt='free'}}
+    if(T.free){if(mm||atPar){T.freeN=(T.freeN||0)+1;cnt='free';if(T.freeMax&&T.freeN>=T.freeMax)T.blockDone='set'}}
     else if(!t.await&&(mm||atPar)){cnt=true;t.left=Math.max(0,Math.min(BLK,t.left)-1);left=t.left;if(t.left===0){t.await=true;T.blockDone=true}}}
-  addLog({ty:'set',day,i,tm,atPar,par:T.curPar,cnt:cnt===true||undefined,left:cnt===true?left:undefined,free:cnt==='free'||undefined,fn:cnt==='free'?T.freeN:undefined});save();mirror();
+  addLog({ty:'set',day,i,tm,atPar,par:T.curPar,cnt:cnt===true||undefined,left:cnt===true?left:undefined,free:cnt==='free'||undefined,fn:cnt==='free'?T.freeN:undefined,pmax:cnt==='free'&&T.freeMax?T.freeMax:undefined});save();mirror();
   if(day===S.day&&!(document.activeElement&&document.activeElement.matches('textarea')))renderDay();
   renderLog();if(!$('rep').hidden&&day===S.day)buildReport();
 }
@@ -849,7 +957,7 @@ $('tVoice').addEventListener('change',()=>{try{localStorage.setItem(KEY+'-voice'
 $('tGo').onclick=toggle;
 try{const v=localStorage.getItem(KEY+'-setup');if(v!=null)$('tSetup').value=v}catch(e){}
 $('tSetup').addEventListener('input',()=>{try{localStorage.setItem(KEY+'-setup',$('tSetup').value)}catch(e){}});
-$('tManual').onclick=()=>{T.for=null;T.rr=null;T.free=false;$('tFor').textContent='Manual par';$('tManual').hidden=true;$('tUsePar').checked=true};
+$('tManual').onclick=()=>{T.for=null;T.rr=null;T.free=false;T.freeMax=0;$('tFor').textContent='Manual par';$('tManual').hidden=true;$('tUsePar').checked=true};
 /* ===== Session timer: count up or down, alarm ===== */
 const CK=KEY+'-clock';
 let C={mode:'down',label:'Warm-up',mins:10,secs:0,alarm:true,run:false,start:0,acc:0,fired:false};
@@ -912,7 +1020,7 @@ const msg=t=>{$('bMsg').textContent=t};
 const COLS=['Record','Timestamp','Date','Time','Day','Drill #','Drill','Event','Event code','Par (s)','From par (s)','String time (s)','Ran to par','Match mode','Details','Note','Streak','Reps good','Reps failed','Sets','Complete','Par history','Setting','Value','Program','R&R drill','Step','Session','Extra','Reps left'];
 const rrState=()=>JSON.stringify({...S.rr,cur:S.rr.cur});
 const chunks=(str,n)=>{const o=[];for(let i=0;i<str.length;i+=n)o.push(str.slice(i,i+n));return o.length?o:['']};
-const extraOf=e=>{const o={};['plan','rot','done','of','auto','lbl','mode','st','dur','cnt','left','blk','free','fn','rn','c','mi','rst','rc','rm'].forEach(k=>{if(e[k]!=null)o[k]=e[k]});return Object.keys(o).length?JSON.stringify(o):''};
+const extraOf=e=>{const o={};['plan','rot','done','of','auto','lbl','mode','st','dur','cnt','left','blk','free','fn','pmax','rn','c','mi','rst','rc','rm','u'].forEach(k=>{if(e[k]!=null)o[k]=e[k]});return Object.keys(o).length?JSON.stringify(o):''};
 const crow=o=>COLS.map(c=>csvQ(o[c])).join(',');
 const hasData=t=>t.par!=null||t.ok||t.bad||t.sets||t.done||(t.note||'').trim()||(t.hist||[]).length;
 function toCSV(withState){
@@ -1115,8 +1223,109 @@ $('freshRestore').onclick=()=>{openRestore();$('rFile').value='';$('rFile').clic
 const h=(location.hash.match(/^#day-(\d+)$/)||[])[1];if(h&&+h>=1&&+h<=28){S.day=+h;S.prog=1}
 const hr=(location.hash.match(/^#rr-(\d+)$/)||[])[1];if(hr&&+hr>=1&&+hr<=38){S.rr.view=+hr;S.prog=2}
 window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#day-(\d+)$/);if(m&&+m[1]>=1&&+m[1]<=28&&+m[1]!==S.day){S.day=+m[1];save();render()}});
+/* ===== Google Sheets sync (Apps Script web app) ===== */
+const SK=KEY+'-sync',SYNC_GS="/**\n * Dry Fire Programs: Google Sheets sync\n * Paste this whole file into Extensions > Apps Script of your Google Sheet.\n * 1. Change SYNC_KEY below to your own secret phrase (letters and numbers, 12+ characters).\n * 2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.\n * 3. Copy the Web app URL (ends in /exec) and your key into the app's Sync section.\n */\nconst SYNC_KEY = 'CHANGE-ME-to-your-own-secret';\n\nconst DATA_SHEET = '_sync_data';   // hidden: the app's full saved data, in chunks\nconst LOG_SHEET = 'Activity log';  // readable copy of the activity log\nconst CHUNK = 40000;               // stays under the 50,000 character cell limit\n\nfunction doGet(e) { return handle_(e && e.parameter ? e.parameter : {}); }\n\nfunction doPost(e) {\n  let p = {};\n  try { p = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'Bad request' }); }\n  return handle_(p);\n}\n\nfunction handle_(p) {\n  if (SYNC_KEY.indexOf('CHANGE-ME') === 0) return out_({ ok: false, error: 'Set SYNC_KEY in the script, then deploy a new version.' });\n  if (p.key !== SYNC_KEY) return out_({ ok: false, error: 'Wrong sync key' });\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const props = PropertiesService.getScriptProperties();\n    const version = Number(props.getProperty('version') || 0);\n    const ss = SpreadsheetApp.getActiveSpreadsheet();\n    const action = p.action || 'pull';\n    if (action === 'ping') return out_({ ok: true, version: version, updated: props.getProperty('updated') || null });\n    if (action === 'pull') return out_({ ok: true, version: version, updated: props.getProperty('updated') || null, data: version ? readData_(ss) : null });\n    if (action === 'push') {\n      if (Number(p.base || 0) !== version) {\n        return out_({ ok: false, conflict: true, version: version, data: version ? readData_(ss) : null });\n      }\n      if (typeof p.data !== 'string' || !p.data) return out_({ ok: false, error: 'No data' });\n      writeData_(ss, p.data);\n      if (Array.isArray(p.rows) && Array.isArray(p.header)) writeLog_(ss, p.header, p.rows);\n      const next = version + 1, now = new Date().toISOString();\n      props.setProperty('version', String(next));\n      props.setProperty('updated', now);\n      return out_({ ok: true, version: next, updated: now });\n    }\n    return out_({ ok: false, error: 'Unknown action' });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction readData_(ss) {\n  const sh = ss.getSheetByName(DATA_SHEET);\n  if (!sh || sh.getLastRow() < 1) return null;\n  return sh.getRange(1, 1, sh.getLastRow(), 1).getValues().map(function (r) { return String(r[0]); }).join('');\n}\n\nfunction writeData_(ss, text) {\n  let sh = ss.getSheetByName(DATA_SHEET);\n  if (!sh) { sh = ss.insertSheet(DATA_SHEET); sh.hideSheet(); }\n  sh.clearContents();\n  const rows = [];\n  for (let i = 0; i < text.length; i += CHUNK) rows.push([text.slice(i, i + CHUNK)]);\n  sh.getRange(1, 1, rows.length, 1).setNumberFormat('@').setValues(rows);\n}\n\nfunction writeLog_(ss, header, rows) {\n  let sh = ss.getSheetByName(LOG_SHEET);\n  if (!sh) sh = ss.insertSheet(LOG_SHEET, 0);\n  sh.clearContents();\n  const all = [header].concat(rows.map(function (r) {\n    return header.map(function (_, i) { return r[i] == null ? '' : r[i]; });\n  }));\n  sh.getRange(1, 1, all.length, header.length).setValues(all);\n  sh.setFrozenRows(1);\n}\n\nfunction out_(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n";
+let SY={url:'',key:'',ver:0,dirty:false,last:0,err:''};
+try{const v=JSON.parse(localStorage.getItem(SK)||'null');if(v)SY={...SY,...v}}catch(e){}
+const sySave=()=>{try{localStorage.setItem(SK,JSON.stringify(SY))}catch(e){}};
+const syOn=()=>!!(SY.url&&SY.key);
+let syT=0,syBusy=false,syAgain=false,syApplying=false,syLastPull=0;syReady=true;
+function syMark(){if(!syReady||syApplying||!syOn())return;SY.dirty=true;sySave();clearTimeout(syT);syT=setTimeout(()=>sync(),4000);syUI()}
+function syPayload(){
+  const dr=Object.fromEntries(Object.entries(S.dr).map(([k,v])=>[k,{...v,undo:[]}]));
+  return JSON.stringify({format:'dryfire-sync-1',saved:Date.now(),state:{...S,dr}});
+}
+function syRows(){return S.log.slice().reverse().map(e=>[fDate(e.ts),fTime(e.ts),e.ty==='clock'?'Session timer':e.prog===2?'R&R':'Competence',where(e)||'App',EV[e.ty]||e.ty,describe(e)])}
+const SY_HEAD=['Date','Time','Program','Drill','Event','Details'];
+async function syCall(body){
+  const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SY.key,...body}),cache:'no-store',redirect:'follow'});
+  if(!r.ok)throw new Error('The Sheet answered '+r.status+'.');
+  let j;try{j=await r.json()}catch(e){throw new Error('The URL did not answer like the sync script. Check it ends in /exec and access is set to Anyone.')}
+  return j;
+}
+/* merge: activity logs combine; each drill, day, session and setting comes from whichever device changed it last */
+function syMerge(L,Rm){
+  const k=e=>JSON.stringify(e),rk=new Set((Rm.log||[]).map(k));let extra=false;
+  const log=(Rm.log||[]).slice();(L.log||[]).forEach(e=>{if(!rk.has(k(e))){log.push(e);extra=true}});log.sort((a,b)=>a.ts-b.ts);
+  const mx=(lg,f)=>lg.reduce((m,e)=>f(e)&&e.ts>m?e.ts:m,0);
+  const pick=(lt,rt)=>lt>rt;
+  const out={...Rm,log:log.slice(-3000)};
+  // Competence drills
+  out.dr={...(Rm.dr||{})};
+  Object.keys(L.dr||{}).forEach(key=>{const[d,i]=key.split('-').map(Number),f=e=>e.day===d&&e.i===i&&e.prog!==2;
+    if(!out.dr[key]){out.dr[key]=L.dr[key];extra=true}else if(pick(mx(L.log||[],f),mx(Rm.log||[],f))){out.dr[key]=L.dr[key];extra=true}});
+  out.done={...(Rm.done||{})};
+  Object.keys(L.done||{}).forEach(d=>{const f=e=>(e.ty==='dayDone'||e.ty==='dayOpen')&&String(e.day)===String(d);
+    if(!(d in out.done)||pick(mx(L.log||[],f),mx(Rm.log||[],f))){if(!!out.done[d]!==!!L.done[d])extra=true;out.done[d]=L.done[d]}});
+  // settings from the device used last
+  const lNew=pick(mx(L.log||[],()=>true),mx(Rm.log||[],()=>true));
+  ['day','step','prog','pracN'].forEach(f=>{if(lNew&&L[f]!==undefined){if(L[f]!==out[f])extra=true;out[f]=L[f]}});
+  // R&R
+  const lr=L.rr||{},rr=Rm.rr||{},o={...rr};
+  const ss=new Map((rr.sessions||[]).map(s=>[s.id,s]));
+  (lr.sessions||[]).forEach(s=>{const r=ss.get(s.id),f=e=>e.sid===s.id;
+    if(!r){ss.set(s.id,s);extra=true}else if(pick(Math.max(mx(L.log||[],f),s.end||0),Math.max(mx(Rm.log||[],f),r.end||0))){ss.set(s.id,s);extra=true}});
+  o.sessions=[...ss.values()].sort((a,b)=>a.id-b.id);
+  o.base={...(rr.base||{})};
+  Object.keys(lr.base||{}).forEach(n=>{const seen=new Set((o.base[n]||[]).map(b=>b.ts+'|'+b.v)),add=(lr.base[n]||[]).filter(b=>!seen.has(b.ts+'|'+b.v));
+    if(add.length){o.base[n]=(o.base[n]||[]).concat(add).sort((a,b)=>a.ts-b.ts);extra=true}});
+  const f2p=e=>e.prog===2;
+  if(pick(mx(L.log||[],f2p),mx(Rm.log||[],f2p)))['plan','next','cur','view'].forEach(f=>{if(lr[f]!==undefined){if(lr[f]!==o[f])extra=true;o[f]=lr[f]}});
+  if(o.cur&&!o.sessions.some(s=>s.id===o.cur&&!s.end))o.cur=null;
+  out.rr=o;
+  return{state:out,extra};
+}
+function syApply(st){syApplying=true;S={...S,...st,rr:{...rrNew(),...(st.rr||{})}};if(!Array.isArray(S.log))S.log=[];save();syApplying=false;render()}
+function syMergeIn(text){
+  let rm;try{rm=JSON.parse(text).state}catch(e){return true}
+  if(!rm)return true;
+  const m=syMerge(S,rm);syApply(m.state);return m.extra;
+}
+async function sync(){
+  if(!syOn())return;
+  if(syBusy){syAgain=true;return}
+  if(navigator.onLine===false){SY.err='Offline. Changes will sync when you are back online.';syUI();return}
+  syBusy=true;SY.err='';syUI('Syncing...');
+  try{
+    const p=await syCall({action:'pull'});syLastPull=Date.now();
+    if(!p.ok)throw new Error(p.error||'Sync failed.');
+    let need=SY.dirty||!p.version;
+    if(p.data&&p.version!==SY.ver){if(syMergeIn(p.data))need=true}
+    SY.ver=p.version;
+    for(let tries=0;need&&tries<4;tries++){
+      const r=await syCall({action:'push',base:SY.ver,data:syPayload(),header:SY_HEAD,rows:syRows()});
+      if(r.ok){SY.ver=r.version;SY.dirty=false;need=false;break}
+      if(r.conflict){if(r.data)syMergeIn(r.data);SY.ver=r.version;continue}
+      throw new Error(r.error||'Sync failed.');
+    }
+    SY.last=Date.now();
+  }catch(e){SY.err=(e&&e.message)||String(e);if(/Failed to fetch|NetworkError|Load failed/i.test(SY.err))SY.err='Could not reach the Sheet. Check your connection. On the Claude link, sync is blocked; use your GitHub app.'}
+  finally{syBusy=false;sySave();syUI();if(syAgain){syAgain=false;setTimeout(sync,500)}}
+}
+function syUI(msg){
+  const el=$('syStat');if(!el)return;
+  $('syUrl').value=$('syUrl').value||SY.url;
+  $('syNow').disabled=!syOn();$('syOff').disabled=!syOn();$('syShare').disabled=!syOn();
+  el.textContent=msg||(!syOn()?'Not connected. This device keeps its own data until you connect.':SY.err?SY.err:SY.dirty?'Changes waiting to sync.':SY.last?'Synced '+fDate(SY.last)+' '+fTime(SY.last)+' (version '+SY.ver+').':'Connected.');
+  el.classList.toggle('err',!!SY.err&&!msg);
+}
+$('syCode').value=SYNC_GS;
+$('syCopy').onclick=()=>copyText(SYNC_GS,$('syCopyMsg'));
+$('syUrl').addEventListener('input',()=>{const v=$('syUrl').value.trim(),m=v.match(/^(https:\/\/\S+)\s+(\S+)$/);if(m){$('syUrl').value=m[1];$('syKey').value=m[2]}});
+$('syConnect').onclick=()=>{const u=$('syUrl').value.trim(),k=$('syKey').value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){syUI('Paste the Web app URL from Apps Script. It starts with https://script.google.com and ends in /exec.');return}
+  if(k.length<8){syUI('Enter the sync key you set in the script (8+ characters).');return}
+  const changed=u!==SY.url||k!==SY.key;SY.url=u;SY.key=k;if(changed){SY.ver=0;SY.last=0}SY.dirty=true;SY.err='';sySave();sync()};
+$('syNow').onclick=()=>sync();
+$('syOff').onclick=()=>{SY={url:'',key:'',ver:0,dirty:false,last:0,err:''};sySave();$('syUrl').value='';$('syKey').value='';syUI('Disconnected. Your data stays on this device.')};
+$('syShare').onclick=()=>copyText(SY.url+' '+SY.key,$('syCopyMsg'));
+window.addEventListener('online',()=>{if(syOn())sync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syOn()&&Date.now()-syLastPull>30000)sync()});
+syUI();
+
 render();
 if(location.hash==='#log')$('logD').open=true;
+if(syOn())setTimeout(sync,800);
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}}catch(e){}
 }
 </script>

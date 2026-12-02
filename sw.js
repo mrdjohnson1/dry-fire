@@ -1,9 +1,10 @@
-const C='dryfire-v19';
+const C='dryfire-v21';
 const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./xlsx.mini.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
+  const u=new URL(r.url);if(u.origin!==self.location.origin&&!/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))return; /* sync and other outside requests go straight to the network */
   const page=r.mode==='navigate'||/\/(index\.html)?$/.test(new URL(r.url).pathname);
   if(page){
     /* network first for the page so new versions show right away; cached copy when offline */
