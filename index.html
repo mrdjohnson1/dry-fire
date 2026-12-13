@@ -194,6 +194,7 @@ button.sm{min-height:40px;padding:6px 12px}
 .logsec summary::before{content:"+";font:700 26px/1 "Barlow Condensed",sans-serif;color:var(--red);width:.8em}
 .logsec details[open] summary::before{content:"\2212"}
 .logsec summary span{color:var(--soft)}
+.helplinks{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 12px}.helplinks a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .lede{color:var(--soft);max-width:70ch;margin:4px 0 14px}
 .log{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
 .log li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -390,7 +391,7 @@ button.sm{min-height:40px;padding:6px 12px}
   </div>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">Progress, notes and the activity log save in this browser only. Save a backup regularly so you can restore after a reinstall, a cleared browser or a new device. Always dry fire with an unloaded gun and no ammunition in the room.</div></footer>
+<footer class="band"><div class="wrap"><nav class="helplinks" aria-label="Help"><a href="help.html">How to use this app</a><a href="sync.html">How to create a Google Sheets sync and backup</a></nav>Progress, notes and the activity log save in this browser only. Save a backup regularly so you can restore after a reinstall, a cleared browser or a new device. Always dry fire with an unloaded gun and no ammunition in the room.</div></footer>
 
 <script>
 {

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How to Create a Google Sheets Sync and Backup</title>
+<meta name="theme-color" content="#1c1d1f">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5eee1,#141412);--ink:light-dark(#1b1b19,#efe8da);--soft:light-dark(#5d574c,#b3aa98);--card:light-dark(#fffdf8,#1e1d1a);--line:light-dark(#dccfb6,#34312b);--steel:#1c1d1f;--red:#c8231b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif}
+header{background:var(--steel);color:#efe8da;padding:22px 0 18px;padding-top:max(22px,env(safe-area-inset-top))}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+header a{color:#efe8da;font-weight:600}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,6vw,44px);margin-top:10px}
+header p{margin:6px 0 0;color:#b3aa98}
+main{padding:10px 0 50px}
+h2{font-size:28px;margin:34px 0 8px;padding-top:14px;border-top:3px solid var(--red)}
+h3{font-size:21px;margin:22px 0 6px}
+p,li{max-width:70ch}
+ol,ul{padding-left:1.3em}
+li{margin:5px 0}
+code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.box{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:10px;padding:12px 16px;margin:16px 0}
+.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px 10px 34px;margin:18px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:16px}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:7px 10px 7px 0}
+th{font-weight:600}
+a{color:inherit}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="./">&larr; Back to the app</a><h1>How to Create a Google Sheets Sync and Backup</h1><p>Sync across devices and save automatic backups to Google Drive</p></div></header>
+<main><div class="wrap">
+<p>Sync keeps the same data in the home screen app, your phone's browser and your computer. It also saves automatic backups to your Google Drive. Everything stays in your own Google account. The setup takes about 10 minutes, once, on a computer.</p>
+
+<div class="box"><b>Use the installed app or its website link.</b> Sync doesn't work in the Claude preview link, because that link blocks outside connections.</div>
+
+<ol class="toc">
+<li><a href="#need">What you need</a></li>
+<li><a href="#sheet">Create the Sheet and script</a></li>
+<li><a href="#setup">Run setup</a></li>
+<li><a href="#deploy">Deploy the web app</a></li>
+<li><a href="#test">Test the link</a></li>
+<li><a href="#connect">Connect the app</a></li>
+<li><a href="#devices">Add your other devices</a></li>
+<li><a href="#backups">Google Drive backups</a></li>
+<li><a href="#works">How sync works</a></li>
+<li><a href="#update">Updating the script</a></li>
+<li><a href="#trouble">Troubleshooting</a></li>
+</ol>
+
+<h2 id="need">1. What you need</h2>
+<ul>
+<li>A Google account</li>
+<li>A computer with a web browser, for the one-time setup</li>
+<li>The sync script, <code>Code.gs</code>. In the app, open <b>Sync across devices &gt; Setup steps</b> and tap <b>Copy the sync script</b>. You can also <a href="sync/Code.gs">download Code.gs</a>.</li>
+</ul>
+
+<h2 id="sheet">2. Create the Sheet and script</h2>
+<ol>
+<li>Go to <b>sheets.google.com</b> and create a blank spreadsheet. Name it something like <b>Dry Fire Sync</b>.</li>
+<li>In that Sheet, click <b>Extensions &gt; Apps Script</b>. A new tab opens with a file called Code.gs.</li>
+<li>Click inside Code.gs, select all (Ctrl+A or Cmd+A) and delete it.</li>
+<li>Paste the whole sync script. Line 1 should be <code>/**</code> and the last line <code>}</code>. If you copied it from a web page, make sure no extra lines like <code>```</code> came with it.</li>
+<li>Find the line <code>const SYNC_KEY = 'CHANGE-ME-to-your-own-secret';</code>. Replace the text between the quote marks with your own sync key: letters, numbers and dashes, 12 or more characters, no spaces. Keep the quote marks. Example: <code>const SYNC_KEY = 'my-dryfire-key-2026';</code></li>
+<li>Write your key down exactly as typed. Capital letters count.</li>
+<li>Click <b>Save</b> (the disk icon). There should be no red error, and the Code.gs tab should show no dot.</li>
+</ol>
+<div class="box">Keep your key private. Anyone with your web app link and key can read or change your data. Never put your real key in a public place, such as a shared GitHub repo.</div>
+
+<h2 id="setup">3. Run setup</h2>
+<p>This step gives the script permission to use your Drive. It also creates the backup folder and the daily backup schedule.</p>
+<ol>
+<li>At the top of the editor, open the function menu next to <b>Debug</b> and choose <b>setup</b>.</li>
+<li>Click <b>Run</b>.</li>
+<li>When Google asks for permission, choose your account. If you see "Google hasn't verified this app," click <b>Advanced</b>, then <b>Go to the project</b>, then <b>Allow</b>. It's your own script.</li>
+<li>Check the <b>Execution log</b> at the bottom. It should show <code>Backups folder: https://drive.google.com/...</code>.</li>
+</ol>
+<p>Don't run <code>doGet</code> or <code>doPost</code> from the editor. The app calls those, so running them yourself shows errors that don't matter.</p>
+
+<h2 id="deploy">4. Deploy the web app</h2>
+<ol>
+<li>Click <b>Deploy &gt; New deployment</b>.</li>
+<li>Click the gear next to "Select type" and choose <b>Web app</b>.</li>
+<li>Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>.</li>
+<li>Click <b>Deploy</b>, and approve permissions if asked.</li>
+<li>Click <b>Copy</b> under <b>Web app URL</b>. It ends in <code>/exec</code>.</li>
+</ol>
+
+<h2 id="test">5. Test the link</h2>
+<p>Paste the <code>/exec</code> URL into a new browser tab. You should see:</p>
+<p><code>{"ok":false,"error":"Wrong sync key"}</code></p>
+<p>That message is correct. The script is working; the browser just didn't send your key. If you see something else, go to <a href="#trouble">Troubleshooting</a>.</p>
+
+<h2 id="connect">6. Connect the app</h2>
+<ol>
+<li>Open the app from its website link or home screen icon.</li>
+<li>Scroll to <b>Sync across devices (Google Sheets)</b>.</li>
+<li>Paste the <code>/exec</code> URL into <b>Web app URL</b>, and type your key into <b>Sync key</b>.</li>
+<li>Tap <b>Connect and sync</b>.</li>
+</ol>
+<p>The status line shows "Synced" with the time, and your Sheet gets an <b>Activity log</b> tab.</p>
+
+<h2 id="devices">7. Add your other devices</h2>
+<ol>
+<li>On a device that's already connected, tap <b>Copy connection for another device</b>.</li>
+<li>On the new device, paste it into the <b>Web app URL</b> box and tap <b>Connect and sync</b>. You can also type the URL and key.</li>
+</ol>
+<p>The home screen app and your phone's browser keep separate data, so connect each one.</p>
+
+<h2 id="backups">8. Google Drive backups</h2>
+<ul>
+<li><b>Automatic:</b> Around noon and midnight every day, the script saves a backup to a <b>Dry Fire Backups</b> folder in your Drive. Google runs it sometime within that hour.</li>
+<li><b>Files:</b> Each backup is a pair named <code>DryFire-backup-YYYY-MM-DD-HHMM</code>: a <code>.json</code> for restoring and an <code>.xlsx</code> you can read in Sheets or Excel. Both restore into the app.</li>
+<li><b>No changes:</b> If nothing changed since the last backup, it skips a new copy and keeps the last one.</li>
+<li><b>Keeping backups:</b> The newest 62 backups are kept by default, about a month at two a day. Change this under <b>Backups to keep</b> in the app. Older backups go to Drive's trash.</li>
+<li><b>On demand:</b> Tap <b>Back up to Drive now</b>. It syncs first, then shows "Backed up to Drive" with the file name. <b>Open backups folder</b> opens the folder.</li>
+<li><b>Restoring:</b> Download a backup file from Drive, then in the app tap <b>Restore from backup</b> and choose the file.</li>
+<li><b>Only synced data:</b> A backup includes only what has synced. The app syncs when it's open and online.</li>
+<li><b>Time zone:</b> The schedule uses Eastern time. To change it, edit <code>TIME_ZONE</code> near the top of the script, then follow <a href="#update">Updating the script</a> and run <b>setup</b> again.</li>
+</ul>
+
+<h2 id="works">9. How sync works</h2>
+<ul>
+<li><b>When it syncs:</b> when the app opens, a few seconds after each change, when you come back online, and when you tap <b>Sync now</b>.</li>
+<li><b>Offline:</b> Changes made offline wait and sync later.</li>
+<li><b>Changes on two devices:</b> They're merged. Activity logs are combined, and each drill, day, R&amp;R session and baseline keeps its most recent change.</li>
+<li><b>The Sheet:</b> It holds a readable <b>Activity log</b> tab, plus hidden tabs the app uses (<code>_sync_data</code> and <code>_sync_xlsx</code>). Don't edit the hidden tabs.</li>
+<li><b>Turning sync off:</b> <b>Disconnect</b> turns off sync on that device. Your data stays in the app and in the Sheet.</li>
+</ul>
+
+<h2 id="update">10. Updating the script</h2>
+<p>Saving new code doesn't change what the app talks to. Every time you change the script:</p>
+<ol>
+<li>Paste the new code, put your own key back on the <code>SYNC_KEY</code> line, and click <b>Save</b>.</li>
+<li>If the update notes say so, run <b>setup</b> again.</li>
+<li>Click <b>Deploy &gt; Manage deployments</b>, click the pencil, set <b>Version: New version</b>, and click <b>Deploy</b>. The URL stays the same.</li>
+</ol>
+
+<h2 id="trouble">11. Troubleshooting</h2>
+<table>
+<tr><th>You see</th><th>What to do</th></tr>
+<tr><td>Wrong sync key (in the app)</td><td>The key in the app doesn't match <code>SYNC_KEY</code> in the script exactly. Check capitals and spaces.</td></tr>
+<tr><td>Set SYNC_KEY in the script</td><td>The key line still says CHANGE-ME. Change it, Save, then deploy a new version.</td></tr>
+<tr><td>ReferenceError: ... is not defined</td><td>The quote marks around your key are missing. It must look like <code>'your-key'</code>.</td></tr>
+<tr><td>Script function not found: doGet</td><td>The code didn't save, or the deployment is running old code. Make sure the script saves with no red error, then deploy a new version. To check the saved code, use <b>Deploy &gt; Test deployments</b> and open its <code>/dev</code> link while signed in. It should show "Wrong sync key."</td></tr>
+<tr><td>Could not reach the Sheet</td><td>Check your internet connection. Use the installed app or website link, not the Claude preview link. Check that access is set to <b>Anyone</b>.</td></tr>
+<tr><td>Did not answer like the sync script</td><td>The URL is wrong or doesn't end in <code>/exec</code>, or access isn't set to Anyone.</td></tr>
+<tr><td>Update the sync script in your Sheet first</td><td>The app is reaching an older script without backups. Follow <a href="#update">Updating the script</a>. Also check that the URL in the app matches the one in Manage deployments.</td></tr>
+<tr><td>No Dry Fire Backups folder</td><td>Run <b>setup</b> from the editor and approve the permissions. Then check the Execution log.</td></tr>
+<tr><td>Only a .json backup, no .xlsx</td><td>The last sync came from a device running an older app version. Reopen the app on an updated device and sync.</td></tr>
+</table>
+</div></main>
+<footer><div class="wrap"><a href="./">&larr; Back to the app</a> &middot; <a href="help.html">How to use this app</a> &middot; <a href="sync.html">Google Sheets sync and backup</a><br>Always dry fire with an unloaded gun and no ammunition in the room.</div></footer>
+</body>
+</html>
