@@ -228,6 +228,7 @@ button.sm{min-height:40px;padding:6px 12px}
       <div><label for="tWin">No-par rep (s)</label><input id="tWin" type="number" step="0.5" min="1" value="5"></div>
       <div><label for="tSetup">Setup (s)</label><input id="tSetup" type="number" step="5" min="0" max="300" value="15"></div>
       <div><label for="tPause">Pause (s)</label><input id="tPause" type="number" step="5" min="0" max="300" value="30"></div>
+      <div><label for="tMr">Make ready (s)</label><input id="tMr" type="number" step="1" min="0" max="60" value="5"></div>
       <div id="tSetW"><label for="tSet">Reps in a row</label><input id="tSet" type="number" step="1" min="1" max="99" inputmode="numeric" placeholder="Off"></div>
     </div>
     <div class="row">
@@ -236,7 +237,7 @@ button.sm{min-height:40px;padding:6px 12px}
       <label class="chk"><input type="checkbox" id="tLoop">Auto repeat</label>
       <label class="chk"><input type="checkbox" id="tVoice" checked>Voice commands</label>
     </div>
-    <label>First rep of every run, drill or manual: "Make ready" and the setup countdown. Each rep: "Are you ready?", "Standby", random delay, start beep. At par: double beep, then "Make ready for your next string!" Space bar starts and stops. Stopping after the beep ends the string early. Reps in a row (manual par): each Start runs that many reps, then says "Set complete" and waits, so you can pick up magazines and reset. When a Warm-up or Dry fire session timer runs out, manual par stops after the string in progress, then the alarm sounds. Pause: practice sets, unlimited reps and manual par (auto repeat or Reps in a row) stop for this many seconds after every 3 reps so you can pick up magazines, reset props or restart a recording, then continue on their own. Tap Resume now to end a pause early; 0 turns pauses off.</label>
+    <label>First rep of every run, drill or manual: "Make ready" and the setup countdown. Each rep: "Are you ready?", "Standby", random delay, start beep. At par: double beep, then "Make ready for your next string!" Space bar starts and stops. Stopping after the beep ends the string early. Reps in a row (manual par): each Start runs that many reps, then says "Set complete" and waits, so you can pick up magazines and reset. When a Warm-up or Dry fire session timer runs out, manual par stops after the string in progress, then the alarm sounds. Pause: practice sets, unlimited reps and manual par (auto repeat or Reps in a row) stop for this many seconds after every 3 reps so you can pick up magazines, reset props or restart a recording, then continue on their own. After a pause the voice says "Make ready" and waits Make ready (s) before "Are you ready?". Tap Resume now to skip a pause or that wait; Pause 0 turns pauses off.</label>
   </div>
   <div class="grid" id="rrPanel" hidden>
     <div class="stat"><h2 id="rrState">No session running</h2><span id="rrCount"></span></div>
@@ -920,10 +921,14 @@ async function pauseRun(run){
   setState('Pause');mirror();if(hasVoice()){await say('Pause');if(run!==T.run)return}
   const end=Date.now()+P*1000;
   while(!T.skipPause&&Date.now()<end){const r=Math.ceil((end-Date.now())/1000);$('tRead').textContent=String(r);setState('Pause: '+r+' s');mirror();await wait(200);if(run!==T.run)return}
-  const early=T.skipPause;T.skipPause=false;T.paused=false;$('tRead').textContent='0.00';mirror();
+  const early=T.skipPause;T.skipPause=false;
   pauseLog(Math.round((Date.now()-t0)/1000),P,early);
+  if(T.ckEnd){T.paused=false;ckEndPar();return}
+  setState('Make ready');mirror();if(hasVoice()){await say('Make ready');if(run!==T.run)return}
+  const mr=Math.max(0,Math.min(60,parseInt($('tMr').value)||0)),mEnd=Date.now()+mr*1000;
+  while(!T.skipPause&&Date.now()<mEnd){const r=Math.ceil((mEnd-Date.now())/1000);$('tRead').textContent=String(r);setState('Make ready: '+r+' s');mirror();await wait(200);if(run!==T.run)return}
+  T.skipPause=false;T.paused=false;$('tRead').textContent='0.00';mirror();
   if(T.ckEnd){ckEndPar();return}
-  if(hasVoice()){setState('Make ready');await say('Make ready');if(run!==T.run)return}
   startRun();
 }
 function pauseLog(sec,P,early){
@@ -1020,6 +1025,8 @@ $('tVoice').addEventListener('change',()=>{try{localStorage.setItem(KEY+'-voice'
 $('tGo').onclick=toggle;
 $('tResume').onclick=resumeNow;
 document.addEventListener('click',e=>{if(e.target.closest('[data-resume]'))resumeNow()});
+try{const v=localStorage.getItem(KEY+'-mr');if(v!=null)$('tMr').value=v}catch(e){}
+$('tMr').addEventListener('input',()=>{try{localStorage.setItem(KEY+'-mr',$('tMr').value)}catch(e){}});
 try{const v=localStorage.getItem(KEY+'-pause');if(v!=null)$('tPause').value=v}catch(e){}
 $('tPause').addEventListener('input',()=>{try{localStorage.setItem(KEY+'-pause',$('tPause').value)}catch(e){}});
 try{const v=localStorage.getItem(KEY+'-setup');if(v!=null)$('tSetup').value=v}catch(e){}
