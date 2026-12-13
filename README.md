@@ -29,7 +29,7 @@ Open the app's GitHub Pages link, then:
 It works offline after the first visit. Data is saved in each browser on each device until you set up sync.
 
 ## How to use it
-The full guide is in the app. Tap **How to use this app** at the bottom of the page, or open [`help.html`](help.html).
+The full guide is in the app. Tap **How to use this app** at the top of the app, under the program tabs, or open [`help.html`](help.html).
 
 Quick start:
 1. Pick a program with the tabs at the top.
@@ -39,7 +39,7 @@ Quick start:
 5. Save a backup, or set up sync.
 
 ## Google Sheets sync and Drive backups
-The full guide is in the app. Tap **How to create a Google Sheets sync and backup** at the bottom of the page, or open [`sync.html`](sync.html).
+The full guide is in the app. Tap **How to create a Google Sheets sync and backup** at the top of the app, or open [`sync.html`](sync.html).
 
 Short version (about 10 minutes, once, on a computer):
 1. Create a blank Google Sheet, then open **Extensions > Apps Script**.
@@ -75,7 +75,7 @@ There are no accounts and no tracking. Data stays in your browser, and in your o
 ## What's new
 **December 12, 2026**
 - Make ready (s) setting: sets the wait between "Make ready" and "Are you ready?" after a pause.
-- Help pages: How to use this app, and How to create a Google Sheets sync and backup, linked at the bottom of the app.
+- Help pages: How to use this app, and How to create a Google Sheets sync and backup, linked at the top of the app under the program tabs.
 
 **December 10, 2026**
 - Pause after every 3 reps in practice sets, unlimited reps and the manual timer, with Resume now.
