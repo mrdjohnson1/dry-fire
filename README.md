@@ -1,14 +1,15 @@
 # Dry Fire Programs
 
-A free, offline-capable web app for two dry fire training programs. It includes a voice par timer, a session timer, an activity log, reports, backups, and optional Google Sheets sync with automatic Google Drive backups.
+A free, offline-capable web app for three dry fire training programs. It includes a voice par timer, a session timer, an activity log, reports, backups, and optional Google Sheets sync with automatic Google Drive backups.
 
-**Version:** December 12, 2026 (see [What's new](#whats-new))
+**Version:** December 15, 2026 (see [What's new](#whats-new))
 
 > Always dry fire with an unloaded gun and no ammunition in the room.
 
 ## Programs
 - **Competence:** four weeks, 28 days, two drills a day, with Speed Mode par tracking and Match Mode days. Video demos are on X from [@KingWash1789](https://x.com/KingWash1789).
 - **Refinement and Repetition (R&R):** 38 baseline par drills from Steve Anderson's *Refinement and Repetition*, with rep ladders, baseline history, and Standard or Accelerated plans. [Anderson Shooting](https://www.andersonshooting.com/)
+- **Additional Dry Fire Drills:** 44 drill sets from the book printed as the *15-Minute Dry-fire Plan*. Each set is a 15-minute block with Beginner, Intermediate and Advanced pars, steps that build on your own par, and par cuts.
 
 ## Features
 - **Voice par timer:** random start delay, par beep, and the commands "Make ready," "Are you ready?" and "Standby," plus a setup countdown.
@@ -35,8 +36,9 @@ Quick start:
 1. Pick a program with the tabs at the top.
 2. **Competence:** choose a day, set a par, tap **Start 3 reps**, then rate the block Successful or Failed.
 3. **R&R:** tap **Start session**, record a baseline, then **Run** each ladder step and rate each rep Clean or Miss.
-4. Send a **Day report** or **Session report** when you finish.
-5. Save a backup, or set up sync.
+4. **Additional Dry Fire Drills:** pick a drill set and level, tap **Run** on a line, rate each rep Clean or Miss, then **Save round**.
+5. Send a **Day report** or **Session report** when you finish.
+6. Save a backup, or set up sync.
 
 ## Google Sheets sync and Drive backups
 The full guide is in the app. Tap **How to create a Google Sheets sync and backup** at the top of the app, or open [`sync.html`](sync.html).
@@ -73,6 +75,10 @@ Each person who uses your link keeps their own data in their own browser. Sync c
 There are no accounts and no tracking. Data stays in your browser, and in your own Google Sheet and Drive if you set up sync.
 
 ## What's new
+**December 15, 2026**
+- New third tab: Additional Dry Fire Drills, with 44 drill sets, levels per drill set, Time a run to set your par, par cuts, rounds, a 15-minute timer, session reports, and the book's key points.
+- Backups, Google Sheets sync and Drive backups include the new tab. Updated `sync/Code.gs` so Drive .json backups save every part of the app.
+
 **December 12, 2026**
 - Make ready (s) setting: sets the wait between "Make ready" and "Are you ready?" after a pause.
 - Help pages: How to use this app, and How to create a Google Sheets sync and backup, linked at the top of the app under the program tabs.
@@ -93,3 +99,4 @@ There are no accounts and no tracking. Data stays in your browser, and in your o
 ## Credits
 - Competence program and video demos: [@KingWash1789](https://x.com/KingWash1789)
 - Refinement and Repetition drills: Steve Anderson, *Refinement and Repetition: Dry Fire Drills for Dramatic Improvement*. Drill text in the app is summarized; see the book for diagrams and coaching notes.
+- Additional Dry Fire Drills: the book printed as the *15-Minute Dry-fire Plan*. Setups and drills are summarized in the app, with the printed par times, distances and rep counts; see the book for diagrams and the full text.

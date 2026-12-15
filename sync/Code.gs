@@ -140,7 +140,7 @@ function backup_(ss, props) {
   if (!st) return { made: false, reason: 'The synced data could not be read.' };
   const rr = st.rr || {};
   const sig = hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5,
-    JSON.stringify([st.log, st.dr, st.done, rr.sessions, rr.base, st.step, st.pracN]), Utilities.Charset.UTF_8));
+    JSON.stringify([st.log, st.dr, st.done, rr.sessions, rr.base, st.step, st.pracN, st.ad && st.ad.sessions, st.ad && st.ad.par]), Utilities.Charset.UTF_8));
   const folder = folder_(props);
   const keep = Number(props.getProperty('keep') || DEFAULT_KEEP);
   if (sig === props.getProperty('backupSig') && backupFiles_(folder).length) {
@@ -150,8 +150,9 @@ function backup_(ss, props) {
   const name = 'DryFire-backup-' + Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd-HHmm');
   const dr = {};
   Object.keys(st.dr || {}).forEach(function (k) { const v = Object.assign({}, st.dr[k]); v.undo = []; dr[k] = v; });
-  const json = JSON.stringify({ format: 'dryfire-backup-1', exported: new Date().toISOString(), day: st.day, step: st.step,
-    done: st.done || {}, dr: dr, log: st.log || [], prog: st.prog, rr: st.rr }, null, 1);
+  // every part of the app's saved data goes into the backup, so new programs are included automatically
+  const json = JSON.stringify(Object.assign({}, st, { format: 'dryfire-backup-1', exported: new Date().toISOString(),
+    done: st.done || {}, dr: dr, log: st.log || [] }), null, 1);
   replaceFile_(folder, name + '.json', Utilities.newBlob(json, 'application/json', name + '.json'));
   let note = '';
   if (props.getProperty('xlsxVersion') === String(version)) {
